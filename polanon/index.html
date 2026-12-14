@@ -95,7 +95,7 @@
   <div class="article-body">
 
     <ul class="facts page-facts" aria-label="PolAnon w liczbach">
-      <li><strong>72%</strong><span>danych zamaskowanych w&nbsp;całości na publicznych polskich tekstach (Presidio: 66%)</span></li>
+      <li><strong>95%</strong><span>danych zamaskowanych w&nbsp;całości na publicznych polskich tekstach, z&nbsp;arbitrem i&nbsp;sędzią (sam model spaCy: 72%, Presidio: 66%)</span></li>
       <li><strong>0</strong><span>zależności w&nbsp;rdzeniu, wystarczy sam Python 3.11+</span></li>
       <li><strong>MIT</strong><span>otwarte oprogramowanie, za darmo</span></li>
     </ul>
@@ -205,23 +205,30 @@ print(Anonymizer.restore(answer, result.mapping))
 
     <h2 id="wyniki">Ile tego łapie</h2>
     <p>Pomiar na danych, na których PolAnon nie był strojony, z&nbsp;Microsoft Presidio jako punktem odniesienia. Oba narzędzia mają ten sam polski model spaCy. Od wersji 0.4.0 wyniki spaCy sprawdza jeszcze filtr ML PolAnonu: mały model uczenia maszynowego, który odsiewa zwykłe słowa wzięte za nazwy. Fałszywych alarmów jest dzięki niemu prawie o&nbsp;jedną trzecią mniej, a&nbsp;zamaskowanych wartości tyle samo.</p>
+    <p>Dwa dodatki włączasz sam i&nbsp;oba działają na twoim komputerze. Arbiter dokłada drugi model rozpoznający nazwy, FastPDN od CLARIN-PL. Sędzia to mały model <a href="https://huggingface.co/Boromat/polanon-judge-1.5B-GGUF" target="_blank" rel="noopener">polanon-judge</a>, który czyta już zamaskowany tekst i&nbsp;wskazuje, co jeszcze kogoś zdradza.</p>
     <figure class="cmp" aria-labelledby="cmp-caption">
       <div class="cmp-group">
         <p class="cmp-title">Wartości zamaskowane w&nbsp;całości <span>więcej znaczy lepiej</span></p>
-        <div class="cmp-line"><span class="cmp-name">PolAnon</span><span class="cmp-track"><span class="cmp-fill is-ours w72"></span></span><b>72%</b></div>
+        <div class="cmp-line"><span class="cmp-name">PolAnon</span><span class="cmp-track"><span class="cmp-fill is-ours lv1 w72"></span></span><b>72%</b></div>
+        <div class="cmp-line"><span class="cmp-name">+ arbiter</span><span class="cmp-track"><span class="cmp-fill is-ours lv2 w77"></span></span><b>77%</b></div>
+        <div class="cmp-line"><span class="cmp-name">+ arbiter + sędzia</span><span class="cmp-track"><span class="cmp-fill is-ours w95"></span></span><b>95%</b></div>
         <div class="cmp-line"><span class="cmp-name">Presidio</span><span class="cmp-track"><span class="cmp-fill w66"></span></span><b>66%</b></div>
       </div>
       <div class="cmp-group">
         <p class="cmp-title">Fałszywe alarmy <span>mniej znaczy lepiej</span></p>
-        <div class="cmp-line"><span class="cmp-name">PolAnon</span><span class="cmp-track"><span class="cmp-fill is-ours w12"></span></span><b>306</b></div>
+        <div class="cmp-line"><span class="cmp-name">PolAnon</span><span class="cmp-track"><span class="cmp-fill is-ours lv1 w12"></span></span><b>306</b></div>
+        <div class="cmp-line"><span class="cmp-name">+ arbiter</span><span class="cmp-track"><span class="cmp-fill is-ours lv2 w10"></span></span><b>263</b></div>
+        <div class="cmp-line"><span class="cmp-name">+ arbiter + sędzia</span><span class="cmp-track"><span class="cmp-fill is-ours w105"></span></span><b>277</b></div>
         <div class="cmp-line"><span class="cmp-name">Presidio</span><span class="cmp-track"><span class="cmp-fill w100"></span></span><b>2641</b></div>
       </div>
       <div class="cmp-group">
         <p class="cmp-title">Osoby w&nbsp;prawdziwych polskich tekstach <span>więcej znaczy lepiej</span></p>
-        <div class="cmp-line"><span class="cmp-name">PolAnon</span><span class="cmp-track"><span class="cmp-fill is-ours w90"></span></span><b>90%</b></div>
+        <div class="cmp-line"><span class="cmp-name">PolAnon</span><span class="cmp-track"><span class="cmp-fill is-ours lv1 w90"></span></span><b>90%</b></div>
+        <div class="cmp-line"><span class="cmp-name">+ arbiter</span><span class="cmp-track"><span class="cmp-fill is-ours lv2 w97"></span></span><b>97%</b></div>
+        <div class="cmp-line"><span class="cmp-name">+ arbiter + sędzia</span><span class="cmp-track"><span class="cmp-fill is-ours w98"></span></span><b>98%</b></div>
         <div class="cmp-line"><span class="cmp-name">Presidio</span><span class="cmp-track"><span class="cmp-fill w90"></span></span><b>90%</b></div>
       </div>
-      <figcaption id="cmp-caption">Pierwsze dwa wykresy: 1000 polskich tekstów ze zbioru OpenPII (ai4privacy), 5255 wartości, których przy pracy nad PolAnonem nikt nie oglądał. Fałszywy alarm to zamaskowane słowo, które nie jest daną osobową. Trzeci: 949 osób w&nbsp;korpusie KPWr (CLARIN-PL). Skrypty i&nbsp;wyniki są <a href="https://github.com/boromat/polanon/blob/main/benchmarks/README.md#on-data-polanon-was-never-tuned-on" target="_blank" rel="noopener">w&nbsp;repozytorium</a>.</figcaption>
+      <figcaption id="cmp-caption">Pierwsze dwa wykresy: 1000 polskich tekstów ze zbioru OpenPII (ai4privacy), 5255 wartości, na których PolAnon nie był strojony. Fałszywy alarm to zamaskowane słowo, które nie jest daną osobową. Trzeci: 949 osób w&nbsp;korpusie KPWr (CLARIN-PL). Pomiar z&nbsp;14 grudnia 2026&nbsp;r. Skrypty i&nbsp;wyniki są <a href="https://github.com/boromat/polanon/blob/main/benchmarks/README.md#on-data-polanon-was-never-tuned-on" target="_blank" rel="noopener">w&nbsp;repozytorium</a>.</figcaption>
     </figure>
 
     <h2 id="zanim">Zanim zaczniesz na tym polegać</h2>
