@@ -709,9 +709,8 @@ html:not(.js) #try-state, html:not(.js) .needs-js { display: none; }
 .cmp-fill.is-ours { background: var(--accent); opacity: 1; }
 .cmp-fill.is-ours.lv1 { opacity: .45; }
 .cmp-fill.is-ours.lv2 { opacity: .7; }
-.cmp-fill.w10 { width: 10%; }
-.cmp-fill.w105 { width: 10.5%; }
-.cmp-fill.w12 { width: 11.6%; }
+.cmp-fill.w10 { width: 9.7%; }
+.cmp-fill.w12 { width: 11.3%; }
 .cmp-fill.w66 { width: 66%; }
 .cmp-fill.w72 { width: 72%; }
 .cmp-fill.w77 { width: 76.7%; }
