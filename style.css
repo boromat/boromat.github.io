@@ -709,13 +709,13 @@ html:not(.js) #try-state, html:not(.js) .needs-js { display: none; }
 .cmp-fill.is-ours { background: var(--accent); opacity: 1; }
 .cmp-fill.is-ours.lv1 { opacity: .45; }
 .cmp-fill.is-ours.lv2 { opacity: .7; }
-.cmp-fill.w10 { width: 9.7%; }
-.cmp-fill.w12 { width: 11.3%; }
+.cmp-fill.w11 { width: 11.4%; }
+.cmp-fill.w13 { width: 13%; }
 .cmp-fill.w66 { width: 66%; }
-.cmp-fill.w72 { width: 72%; }
-.cmp-fill.w77 { width: 76.7%; }
+.cmp-fill.w75 { width: 74.7%; }
+.cmp-fill.w79 { width: 78.9%; }
 .cmp-fill.w90 { width: 90%; }
-.cmp-fill.w95 { width: 94.5%; }
+.cmp-fill.w95 { width: 95%; }
 .cmp-fill.w97 { width: 96.9%; }
 .cmp-fill.w98 { width: 98.2%; }
 .cmp-fill.w100 { width: 100%; }
