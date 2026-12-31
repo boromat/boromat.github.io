@@ -6,51 +6,179 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <script>document.documentElement.classList.add("js")</script>
-  <title>PolAnon: maskowanie polskich danych osobowych dla AI · Mateusz Borowy</title>
-  <meta name="description" content="PolAnon zamienia PESEL, NIP, IBAN, adresy i polskie imiona w każdym przypadku na tokeny, zanim tekst trafi do ChatGPT, Claude albo modelu lokalnego, i przywraca prawdziwe dane w odpowiedzi. Biblioteka Pythona i bramka w Dockerze, MIT.">
+  <title>PolAnon: ukryj dane osobowe, zanim wkleisz tekst do ChatGPT · darmowe narzędzie online</title>
+  <meta name="description" content="Darmowe polskie narzędzie online do pseudonimizacji: zamienia nazwiska, PESEL, NIP, adresy i numery kont w tekście, Wordzie, Excelu i PDF-ie na etykiety, zanim trafią do ChatGPT, Claude albo Gemini, i przywraca je w odpowiedzi. Działa w przeglądarce, nic nie jest wysyłane.">
   <meta name="author" content="Mateusz Borowy">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://boromat.pl/polanon/">
+  <link rel="alternate" hreflang="pl" href="https://boromat.pl/polanon/">
+  <link rel="alternate" hreflang="en" href="https://boromat.pl/en/polanon/">
+  <link rel="alternate" hreflang="x-default" href="https://boromat.pl/en/polanon/">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pl_PL">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:site_name" content="Mateusz Borowy · Projekty">
-  <meta property="og:title" content="PolAnon: maskowanie polskich danych osobowych dla AI">
-  <meta property="og:description" content="Model dostaje tokeny, a Ty odpowiedź z prawdziwymi danymi. PESEL, NIP i IBAN z sumą kontrolną, polskie imiona w każdym przypadku.">
+  <meta property="og:title" content="PolAnon: ukryj dane, zanim wkleisz tekst do ChatGPT">
+  <meta property="og:description" content="Wklej tekst albo dodaj plik. AI dostaje etykiety, a Ty odpowiedź z prawdziwymi danymi. Działa w Twojej przeglądarce, nic nie jest wysyłane.">
   <meta property="og:url" content="https://boromat.pl/polanon/">
   <meta property="og:image" content="https://boromat.pl/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Napis „Narzędzia AI, które nie wysyłają Twoich danych” i tokeny OSOBA_1, PESEL_1, IBAN_1.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="PolAnon: maskowanie polskich danych osobowych dla AI">
-  <meta name="twitter:description" content="Model dostaje tokeny, a Ty odpowiedź z prawdziwymi danymi.">
+  <meta name="twitter:title" content="PolAnon: ukryj dane, zanim wkleisz tekst do ChatGPT">
+  <meta name="twitter:description" content="Wklej tekst albo dodaj plik. AI dostaje etykiety, a Ty odpowiedź z prawdziwymi danymi. Działa w Twojej przeglądarce, nic nie jest wysyłane.">
   <meta name="twitter:image" content="https://boromat.pl/assets/og.png">
 
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" href="../assets/ikona.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="manifest" href="../site.webmanifest">
+  <link rel="manifest" href="app.webmanifest">
   <link rel="stylesheet" href="../style.css">
   <script src="../script.js" defer></script>
+  <script src="../demo/tool.js" defer></script>
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "PolAnon",
-    "alternateName": "polanon",
-    "url": "https://boromat.pl/polanon/",
-    "description": "Biblioteka Pythona i bramka w Dockerze do odwracalnego maskowania polskich danych osobowych w zapytaniach do modeli językowych.",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Windows, macOS, Linux",
-    "inLanguage": "pl",
-    "license": "https://opensource.org/licenses/MIT",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "PLN" },
-    "author": { "@type": "Person", "name": "Mateusz Borowy", "url": "https://boromat.pl/" },
-    "sameAs": ["https://github.com/boromat/polanon", "https://pypi.org/project/polanon/"]
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://boromat.pl/polanon/#app",
+        "name": "PolAnon",
+        "alternateName": [
+          "PolAnon Online",
+          "polanon"
+        ],
+        "url": "https://boromat.pl/polanon/",
+        "description": "Darmowe narzędzie online, które ukrywa dane osobowe w tekście i plikach przed wklejeniem do ChatGPT, Claude albo Gemini i przywraca je w odpowiedzi. Działa w przeglądarce, niczego nie wysyła.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, macOS, Linux, Android, iOS",
+        "browserRequirements": "Aktualna przeglądarka z WebAssembly",
+        "inLanguage": "pl",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "PLN"
+        },
+        "featureList": [
+          "Pseudonimizacja tekstu przed wysłaniem do AI",
+          "Pliki Word, Excel, PDF z tekstem, CSV, TXT i JSON",
+          "PESEL, NIP, REGON i IBAN sprawdzane sumą kontrolną",
+          "Polskie imiona i nazwiska w każdym przypadku",
+          "Przywracanie prawdziwych danych w odpowiedzi AI",
+          "Działa w przeglądarce, także bez internetu"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Mateusz Borowy",
+          "url": "https://boromat.pl/"
+        },
+        "sameAs": [
+          "https://github.com/boromat/polanon",
+          "https://pypi.org/project/polanon/"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://boromat.pl/polanon/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Czy PolAnon wysyła gdzieś moje dane?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nie. Narzędzie na tej stronie działa w Twojej przeglądarce: tekst i pliki są przetwarzane w pamięci Twojego urządzenia i nie trafiają na żaden serwer. Strona ma regułę bezpieczeństwa, która zabrania jej łączyć się z innymi serwerami, a po załadowaniu narzędzie działa bez internetu. Do czatu z AI trafia tylko to, co sam tam wkleisz."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Czy to jest anonimizacja w rozumieniu RODO?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nie, to pseudonimizacja. Dane są zastąpione etykietami, a tabela, która pozwala je przywrócić, zostaje u Ciebie. Kto ma tę tabelę, może odtworzyć oryginał, więc zamaskowany tekst razem z tabelą to nadal dane osobowe. Żadne narzędzie nie wyłapuje też wszystkiego: traktuj PolAnon jako zmniejszenie ryzyka, a nie gwarancję."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Jakie pliki mogę dodać?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Word (.docx), Excel (.xlsx), PDF z tekstem, CSV, TXT i JSON, do 10 plików po 25 MB. Word i Excel wracają w tym samym formacie, z formatowaniem i formułami, a PDF jako plik tekstowy. Skanów i zdjęć narzędzie w przeglądarce nie czyta."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Co zrobić, gdy coś nie zostało ukryte?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Przeczytaj tekst z kroku 2, zanim go wyślesz. Jeśli zostało w nim nazwisko, nazwa albo numer, zaznacz ten fragment albo wpisz go w pole „Ukryj też to”: zniknie z tekstu i ze wszystkich plików. W przeglądarce działają same reguły, bez modelu językowego, więc nazwy miejscowości, rzadkie nazwiska i nietypowe nazwy mogą przejść."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Czy działa na telefonie i bez internetu?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tak. Narzędzie działa w przeglądarce telefonu, a po pierwszym załadowaniu także bez sieci. Możesz dodać je do ekranu głównego z menu przeglądarki i otwierać jak aplikację."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Co się dzieje z tabelą etykiet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Żyje tylko w pamięci otwartej karty. Strona nie zapisuje jej na dysku, nie używa ciasteczek i nikomu jej nie wysyła, więc po zamknięciu albo odświeżeniu karty danych nie da się już przywrócić. Odpowiedź AI wklej dlatego w tej samej karcie, w której maskowałeś tekst."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Czy potrzebuję modelu językowego?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nie. Identyfikatory, kontakty, adresy, sekrety i polskie imiona z nazwiskami rozpoznają reguły i listy, i to one działają na tej stronie. Model spaCy jest opcjonalny w wersji instalowanej: dokłada miejsca, firmy bez formy prawnej oraz imiona spoza list, a filtr ML PolAnonu odsiewa z jego wyników zwykłe słowa."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Czy PolAnon uczy się na moich danych?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nie. Filtr ML został wytrenowany raz, na publicznych polskich danych (OpenPII i KPWr), i trafia do paczki jako gotowe wagi. Na Twoich tekstach niczego się nie uczy, niczego nie zapamiętuje i niczego nie wysyła."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Czy działa z modelem lokalnym, np. w Ollamie?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tak. PolAnon maskuje tekst niezależnie od tego, dokąd go potem wyślesz: do ChatGPT, Claude czy modelu na własnym serwerze. Z modelem lokalnym dane i tak nie wychodzą z firmy, ale maskowanie chroni je w logach i historii rozmów."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Czym różni się od Microsoft Presidio?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Presidio jest ogólne i wielojęzyczne. PolAnon jest pisany pod polskie dane: sprawdza sumy kontrolne PESEL-u, NIP-u i IBAN-u, rozpoznaje imiona w każdym przypadku i przywraca dane w odpowiedzi modelu, także strumieniowej. Na polskich danych maskuje więcej przy ośmiokrotnie mniejszej liczbie fałszywych alarmów."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Ile to kosztuje?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nic. Narzędzie na tej stronie jest darmowe i nie wymaga konta. Silnik PolAnon jest otwartym oprogramowaniem na licencji MIT, także do użytku komercyjnego."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
 </head>
@@ -64,10 +192,11 @@
     <div class="nav-end">
       <nav class="nav-links" id="nav-links" aria-label="Sekcje strony">
         <a href="../#jak-to-dziala">Jak to działa</a>
-        <a href="../demo/">Wypróbuj</a>
+        <a href="#narzedzie">Wypróbuj</a>
         <a href="../#projekty">Projekty</a>
         <a href="../#kontakt">Kontakt</a>
       </nav>
+      <a class="lang" href="../en/polanon/" hreflang="en" lang="en">EN<span class="sr-only"> – English version</span></a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
         <span class="sr-only">Menu</span>
         <span class="bar bar-top" aria-hidden="true"></span><span class="bar bar-bottom" aria-hidden="true"></span>
@@ -77,21 +206,48 @@
 </header>
 
 <main id="tresc" tabindex="-1">
-<article class="wrap article" aria-labelledby="page-title">
+<section class="hero try-hero" aria-labelledby="page-title">
+  <div class="wrap">
+    <p class="eyebrow">PolAnon Online · za darmo, bez instalacji i&nbsp;bez konta</p>
+    <h1 class="hero-title" id="page-title">Ukryj dane, zanim wkleisz tekst do <span class="accent-text">ChatGPT.</span></h1>
+    <p class="lead">Wklej tekst albo dodaj plik. PolAnon zamieni nazwiska, PESEL-e, adresy i&nbsp;numery kont na etykiety tutaj, w&nbsp;Twojej przeglądarce, a&nbsp;w&nbsp;odpowiedzi AI wstawi prawdziwe dane z&nbsp;powrotem.</p>
+  </div>
+</section>
 
-  <header class="article-head">
-    <p class="eyebrow">Silnik maskowania · dla programistów i&nbsp;integracji</p>
-    <h1 class="hero-title" id="page-title">PolAnon: maskowanie polskich danych osobowych dla AI</h1>
-    <p class="lead">Zamienia PESEL, NIP, IBAN, adresy i&nbsp;polskie imiona w&nbsp;każdym przypadku na tokeny, zanim tekst trafi do modelu, i&nbsp;wstawia prawdziwe dane z&nbsp;powrotem do odpowiedzi.</p>
-    <div class="cta-row page-cta">
-      <a class="btn" href="../demo/">Wypróbuj w&nbsp;przeglądarce</a>
-      <a class="more" href="https://github.com/boromat/polanon" target="_blank" rel="noopener">Zobacz na GitHubie</a>
+<section class="try" id="narzedzie" aria-label="Narzędzie PolAnon">
+  <div class="wrap try-wrap" id="tool">
+    <noscript><p class="try-state" data-state="failed"><span class="dot" aria-hidden="true"></span>Narzędzie potrzebuje JavaScriptu: PolAnon działa w&nbsp;Twojej przeglądarce, a&nbsp;nie na serwerze.</p></noscript>
+  </div>
+
+  <div class="wrap try-wrap tool-after">
+    <div class="panel" id="prywatnosc">
+      <h2>Skąd wiem, że nic nie wychodzi</h2>
+      <ul class="tool-points">
+        <li><h3>Działa bez internetu</h3><p>Gdy narzędzie się załaduje, wyłącz sieć i&nbsp;maskuj dalej. Tekst i&nbsp;pliki przetwarza Twoje urządzenie.</p></li>
+        <li><h3>Przeglądarka blokuje wysyłkę</h3><p>Reguła bezpieczeństwa tej strony zabrania jej łączyć się z&nbsp;jakimkolwiek innym serwerem. Licznik nad narzędziem pokazuje pomiar z&nbsp;Twojej przeglądarki.</p></li>
+        <li><h3>Nic nie zostaje</h3><p>Bez konta, ciasteczek, analityki i&nbsp;zapisu na dysku. Tabela etykiet znika, gdy zamkniesz kartę.</p></li>
+        <li><h3>Kod jest otwarty</h3><p>Każdy może sprawdzić, co robi <a href="https://github.com/boromat/boromat.github.io/tree/main/demo" target="_blank" rel="noopener">ta strona</a> i&nbsp;<a href="https://github.com/boromat/polanon" target="_blank" rel="noopener">silnik PolAnon</a>.</p></li>
+      </ul>
     </div>
-    <figure class="page-shot">
-      <img src="../assets/polanon-demo.pl.svg" width="960" height="500" decoding="async" alt="PolAnon w terminalu: maskowanie polskiego tekstu w Pythonie i przywracanie odpowiedzi, bramka w Dockerze przed narzędziem i wyniki wobec Presidio.">
-    </figure>
-  </header>
 
+    <div class="panel" id="zglos">
+      <h2>Coś nie zostało ukryte? Pomóż ulepszyć PolAnon.</h2>
+      <p>Napisz, jakiego rodzaju dane przeszły, na przykład numer polisy albo nazwisko z&nbsp;myślnikiem, i&nbsp;podaj przykład ze zmyślonymi danymi w&nbsp;tym samym układzie. Prawdziwych danych nie wysyłaj.</p>
+      <div class="tool-links">
+        <a class="btn btn-small" href="mailto:mateuszwborowy@gmail.com?subject=PolAnon%3A%20niezamaskowane%20dane">Napisz e-mail</a>
+        <a class="more" href="https://github.com/boromat/polanon/issues/new" target="_blank" rel="noopener">Zgłoś na GitHubie</a>
+      </div>
+    </div>
+
+    <ul class="try-notes">
+      <li>To pseudonimizacja, a&nbsp;nie anonimizacja: kto ma tabelę etykiet, może przywrócić dane.</li>
+      <li>W&nbsp;przeglądarce działają same reguły, bez modelu językowego. Na <a href="https://github.com/boromat/polanon/blob/main/benchmarks/README.md#on-data-polanon-was-never-tuned-on" target="_blank" rel="noopener">publicznych polskich tekstach</a> maskują w&nbsp;całości 60% danych zamiast 77% z&nbsp;modelem, więc przed wysłaniem przeczytaj wynik.</li>
+      <li>Dane w&nbsp;przykładach są fikcyjne.</li>
+    </ul>
+  </div>
+</section>
+
+<article class="wrap article" aria-label="O PolAnon">
   <div class="article-body">
 
     <ul class="facts page-facts" aria-label="PolAnon w liczbach">
@@ -150,27 +306,36 @@
     </div>
     <p>Same reguły nie potrzebują żadnego modelu językowego. Z&nbsp;opcjonalnym polskim modelem spaCy (<code>pl_core_news_md</code>) PolAnon rozpoznaje też miejsca, firmy bez formy prawnej i&nbsp;imiona spoza swoich list.</p>
 
-    <h2 id="jak-zaczac">Jak zacząć</h2>
+    <h2 id="wersje">Jeden PolAnon, cztery sposoby użycia</h2>
+    <ul class="family">
+      <li><h3>Online <span class="tag">ta strona</span></h3><p>Dla każdego, kto wkleja tekst albo plik do czatu z&nbsp;AI. Bez instalacji i&nbsp;bez konta, także na telefonie.</p></li>
+      <li><h3>Na komputer <span class="tag">w&nbsp;przygotowaniu</span></h3><p>Aplikacja na Windows, macOS i&nbsp;Linux z&nbsp;modelem językowym w&nbsp;środku: łapie więcej nazw i&nbsp;miejscowości i&nbsp;nie wymaga zaufania do żadnej strony.</p></li>
+      <li><h3>Dla firm</h3><p><a href="../#polgate">PolGate</a>: firmowy czat z&nbsp;modelami GPT i&nbsp;Claude na własnym serwerze, z&nbsp;kontami i&nbsp;panelem administratora, zbudowany na PolAnon.</p></li>
+      <li><h3>Dla programistów</h3><p>Biblioteka Pythona i&nbsp;bramka w&nbsp;Dockerze do własnych aplikacji, agentów i&nbsp;gotowych narzędzi. <a href="#programisci">Opis poniżej</a>.</p></li>
+    </ul>
 
-    <h3 id="przegladarka"><span class="n" aria-hidden="true">1</span>Demo w&nbsp;przeglądarce <span class="tag">bez instalacji</span></h3>
-    <p>Do rozmów z&nbsp;ChatGPT albo Claude na ich stronach. Wklejasz tekst do <a href="../demo/">demo PolAnon</a>, kopiujesz wersję z&nbsp;tokenami do czatu, a&nbsp;odpowiedź wklejasz z&nbsp;powrotem: tokeny wracają jako prawdziwe dane. Demo działa w&nbsp;Twojej przeglądarce i&nbsp;niczego nie wysyła.</p>
+    <h2 id="programisci">Dla programistów i&nbsp;integracji</h2>
+    <p>Ten sam silnik, który działa na tej stronie, jest biblioteką Pythona bez zależności w&nbsp;rdzeniu i&nbsp;bramką zgodną z&nbsp;API OpenAI i&nbsp;Anthropic. Kod i&nbsp;dokumentacja są <a href="https://github.com/boromat/polanon" target="_blank" rel="noopener">na GitHubie</a>.</p>
+    <figure class="page-shot">
+      <img src="../assets/polanon-demo.pl.svg" width="960" height="500" decoding="async" alt="PolAnon w terminalu: maskowanie polskiego tekstu w Pythonie i przywracanie odpowiedzi, bramka w Dockerze przed narzędziem i wyniki wobec Presidio.">
+    </figure>
 
-    <h3 id="bramka"><span class="n" aria-hidden="true">2</span>Bramka w&nbsp;Dockerze <span class="tag">bez kodu</span></h3>
+    <h3 id="bramka">Bramka w&nbsp;Dockerze <span class="tag">bez kodu</span></h3>
     <p>Do gotowych narzędzi, które rozmawiają z&nbsp;modelem: n8n, Open WebUI, LibreChat, Claude Code i&nbsp;każdego innego, które łączy się przez API OpenAI lub Anthropic. Bramka staje między narzędziem a&nbsp;dostawcą modelu i&nbsp;maskuje każde wywołanie, a&nbsp;odpowiedź oddaje z&nbsp;prawdziwymi danymi.</p>
     <div class="code">
-      <div class="code-head"><span>Terminal</span><button type="button" class="copy" data-copy="export POLANON_UPSTREAM_KEY=sk-...&#10;export POLANON_GATEWAY_KEY=$(openssl rand -hex 16)&#10;docker run --rm -p 127.0.0.1:8787:8787 \&#10;    -e POLANON_UPSTREAM_KEY -e POLANON_GATEWAY_KEY \&#10;    ghcr.io/boromat/polanon-gateway:0.4 \&#10;    --upstream https://api.openai.com/v1">Kopiuj<span class="sr-only"> polecenia</span></button></div>
+      <div class="code-head"><span>Terminal</span><button type="button" class="copy" data-copy="export POLANON_UPSTREAM_KEY=sk-...&#10;export POLANON_GATEWAY_KEY=$(openssl rand -hex 16)&#10;docker run --rm -p 127.0.0.1:8787:8787 \&#10;    -e POLANON_UPSTREAM_KEY -e POLANON_GATEWAY_KEY \&#10;    ghcr.io/boromat/polanon-gateway:0.7 \&#10;    --upstream https://api.openai.com/v1">Kopiuj<span class="sr-only"> polecenia</span></button></div>
 <pre><code># klucz dostawcy modelu i klucz dla Twoich narzędzi
 export POLANON_UPSTREAM_KEY=sk-...
 export POLANON_GATEWAY_KEY=$(openssl rand -hex 16)
 
 docker run --rm -p 127.0.0.1:8787:8787 \
     -e POLANON_UPSTREAM_KEY -e POLANON_GATEWAY_KEY \
-    ghcr.io/boromat/polanon-gateway:0.4 \
+    ghcr.io/boromat/polanon-gateway:0.7 \
     --upstream https://api.openai.com/v1</code></pre>
     </div>
     <p>W&nbsp;narzędziu ustawiasz adres <code>http://127.0.0.1:8787/v1</code>, a&nbsp;jako klucz API wartość <code>POLANON_GATEWAY_KEY</code>.</p>
 
-    <h3 id="python"><span class="n" aria-hidden="true">3</span>Biblioteka Pythona <span class="tag">dla programistów</span></h3>
+    <h3 id="python">Biblioteka Pythona <span class="tag">dla programistów</span></h3>
     <p>Do własnej aplikacji, agenta albo potoku RAG: maskujesz przed wywołaniem modelu i&nbsp;przywracasz dane w&nbsp;odpowiedzi.</p>
     <div class="code">
       <div class="code-head"><span>Terminal</span><button type="button" class="copy" data-copy="pip install polanon">Kopiuj<span class="sr-only"> polecenie</span></button></div>
@@ -191,7 +356,6 @@ answer = "Korekta dla &lt;OSOBA_1&gt; jest gotowa."  # tak odpowiedział model
 print(Anonymizer.restore(answer, result.mapping))
 # Korekta dla Jana Kowalskiego jest gotowa.</code></pre>
     </div>
-    <p>Firmie, która potrzebuje po prostu czatu dla zespołu, służy <a href="../#polgate">PolGate</a>: firmowy czat z&nbsp;modelami GPT i&nbsp;Claude, zbudowany na PolAnon.</p>
 
     <h2 id="gdzie">Gdzie się sprawdza</h2>
     <ul class="uses-list">
@@ -238,11 +402,31 @@ print(Anonymizer.restore(answer, result.mapping))
     <div class="faq">
       <details>
         <summary>Czy PolAnon wysyła gdzieś moje dane?</summary>
-        <p>Nie. PolAnon sam niczego nie wysyła: maskowanie odbywa się na Twoim komputerze albo serwerze. Do dostawcy modelu trafia tylko tekst z&nbsp;tokenami, który wysyła Twoja aplikacja albo bramka, a&nbsp;tabela tokenów zostaje u&nbsp;Ciebie.</p>
+        <p>Nie. Narzędzie na tej stronie działa w&nbsp;Twojej przeglądarce: tekst i&nbsp;pliki są przetwarzane w&nbsp;pamięci Twojego urządzenia i&nbsp;nie trafiają na żaden serwer. Strona ma regułę bezpieczeństwa, która zabrania jej łączyć się z&nbsp;innymi serwerami, a&nbsp;po załadowaniu narzędzie działa bez internetu. Do czatu z&nbsp;AI trafia tylko to, co sam tam wkleisz.</p>
+      </details>
+      <details>
+        <summary>Czy to jest anonimizacja w&nbsp;rozumieniu RODO?</summary>
+        <p>Nie, to pseudonimizacja. Dane są zastąpione etykietami, a&nbsp;tabela, która pozwala je przywrócić, zostaje u&nbsp;Ciebie. Kto ma tę tabelę, może odtworzyć oryginał, więc zamaskowany tekst razem z&nbsp;tabelą to nadal dane osobowe. Żadne narzędzie nie wyłapuje też wszystkiego: traktuj PolAnon jako zmniejszenie ryzyka, a&nbsp;nie gwarancję.</p>
+      </details>
+      <details>
+        <summary>Jakie pliki mogę dodać?</summary>
+        <p>Word (.docx), Excel (.xlsx), PDF z&nbsp;tekstem, CSV, TXT i&nbsp;JSON, do 10 plików po 25&nbsp;MB. Word i&nbsp;Excel wracają w&nbsp;tym samym formacie, z&nbsp;formatowaniem i&nbsp;formułami, a&nbsp;PDF jako plik tekstowy. Skanów i&nbsp;zdjęć narzędzie w&nbsp;przeglądarce nie czyta.</p>
+      </details>
+      <details>
+        <summary>Co zrobić, gdy coś nie zostało ukryte?</summary>
+        <p>Przeczytaj tekst z&nbsp;kroku 2, zanim go wyślesz. Jeśli zostało w&nbsp;nim nazwisko, nazwa albo numer, zaznacz ten fragment albo wpisz go w&nbsp;pole „Ukryj też to”: zniknie z&nbsp;tekstu i&nbsp;ze wszystkich plików. W&nbsp;przeglądarce działają same reguły, bez modelu językowego, więc nazwy miejscowości, rzadkie nazwiska i&nbsp;nietypowe nazwy mogą przejść.</p>
+      </details>
+      <details>
+        <summary>Czy działa na telefonie i&nbsp;bez internetu?</summary>
+        <p>Tak. Narzędzie działa w&nbsp;przeglądarce telefonu, a&nbsp;po pierwszym załadowaniu także bez sieci. Możesz dodać je do ekranu głównego z&nbsp;menu przeglądarki i&nbsp;otwierać jak aplikację.</p>
+      </details>
+      <details>
+        <summary>Co się dzieje z&nbsp;tabelą etykiet?</summary>
+        <p>Żyje tylko w&nbsp;pamięci otwartej karty. Strona nie zapisuje jej na dysku, nie używa ciasteczek i&nbsp;nikomu jej nie wysyła, więc po zamknięciu albo odświeżeniu karty danych nie da się już przywrócić. Odpowiedź AI wklej dlatego w&nbsp;tej samej karcie, w&nbsp;której maskowałeś tekst.</p>
       </details>
       <details>
         <summary>Czy potrzebuję modelu językowego?</summary>
-        <p>Nie. Identyfikatory, kontakty, adresy, sekrety i&nbsp;polskie imiona z&nbsp;nazwiskami rozpoznają reguły i&nbsp;listy. Model spaCy jest opcjonalny i&nbsp;dokłada miejsca, firmy bez formy prawnej oraz imiona spoza list, a&nbsp;filtr ML PolAnonu odsiewa z&nbsp;jego wyników zwykłe słowa.</p>
+        <p>Nie. Identyfikatory, kontakty, adresy, sekrety i&nbsp;polskie imiona z&nbsp;nazwiskami rozpoznają reguły i&nbsp;listy, i&nbsp;to one działają na tej stronie. Model spaCy jest opcjonalny w&nbsp;wersji instalowanej: dokłada miejsca, firmy bez formy prawnej oraz imiona spoza list, a&nbsp;filtr ML PolAnonu odsiewa z&nbsp;jego wyników zwykłe słowa.</p>
       </details>
       <details>
         <summary>Czy PolAnon uczy się na moich danych?</summary>
@@ -250,11 +434,7 @@ print(Anonymizer.restore(answer, result.mapping))
       </details>
       <details>
         <summary>Czy działa z&nbsp;modelem lokalnym, np. w&nbsp;Ollamie?</summary>
-        <p>Tak. PolAnon maskuje tekst niezależnie od tego, dokąd go potem wyślesz: do OpenAI, Anthropic czy modelu na własnym serwerze. Z&nbsp;modelem lokalnym dane i&nbsp;tak nie wychodzą z&nbsp;firmy, ale maskowanie chroni je w&nbsp;logach i&nbsp;historii rozmów.</p>
-      </details>
-      <details>
-        <summary>Czy poradzi sobie z&nbsp;tekstem skopiowanym z&nbsp;PDF-a albo Worda?</summary>
-        <p>Tak. Litery zapisane jako litera i&nbsp;osobny znak diakrytyczny, spacje niełamiące, półpauzy w&nbsp;numerach i&nbsp;niewidoczne znaki o&nbsp;zerowej szerokości nie ukrywają wartości przed regułami. Samych plików PDF PolAnon nie czyta: dostaje tekst.</p>
+        <p>Tak. PolAnon maskuje tekst niezależnie od tego, dokąd go potem wyślesz: do ChatGPT, Claude czy modelu na własnym serwerze. Z&nbsp;modelem lokalnym dane i&nbsp;tak nie wychodzą z&nbsp;firmy, ale maskowanie chroni je w&nbsp;logach i&nbsp;historii rozmów.</p>
       </details>
       <details>
         <summary>Czym różni się od Microsoft Presidio?</summary>
@@ -262,16 +442,16 @@ print(Anonymizer.restore(answer, result.mapping))
       </details>
       <details>
         <summary>Ile to kosztuje?</summary>
-        <p>Nic. PolAnon jest otwartym oprogramowaniem na licencji MIT, także do użytku komercyjnego.</p>
+        <p>Nic. Narzędzie na tej stronie jest darmowe i&nbsp;nie wymaga konta. Silnik PolAnon jest otwartym oprogramowaniem na licencji MIT, także do użytku komercyjnego.</p>
       </details>
     </div>
 
-    <aside class="article-cta" aria-label="Wypróbuj PolAnon">
-      <p class="article-cta-title">Zobacz, co zobaczy model.</p>
-      <p>Demo działa w&nbsp;Twojej przeglądarce: nic nie jest wysyłane.</p>
+    <aside class="article-cta" aria-label="Użyj PolAnon">
+      <p class="article-cta-title">Ukryj dane, zanim je wyślesz.</p>
+      <p>Narzędzie działa w&nbsp;Twojej przeglądarce: nic nie jest wysyłane.</p>
       <div class="cta-row">
-        <a class="btn" href="../demo/">Wypróbuj w&nbsp;przeglądarce</a>
-        <a class="more" href="https://pypi.org/project/polanon/" target="_blank" rel="noopener">PolAnon na PyPI</a>
+        <a class="btn" href="#narzedzie">Wróć do narzędzia</a>
+        <a class="more" href="https://github.com/boromat/polanon" target="_blank" rel="noopener">PolAnon na GitHubie</a>
       </div>
       <p class="article-note">Dane w&nbsp;przykładach są fikcyjne.</p>
     </aside>

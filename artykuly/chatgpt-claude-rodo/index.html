@@ -61,7 +61,7 @@
     <div class="nav-end">
       <nav class="nav-links" id="nav-links" aria-label="Sekcje strony">
         <a href="../../#jak-to-dziala">Jak to działa</a>
-        <a href="../../demo/">Wypróbuj</a>
+        <a href="../../polanon/">Wypróbuj</a>
         <a href="../../#projekty">Projekty</a>
         <a href="../../#kontakt">Kontakt</a>
       </nav>
@@ -150,7 +150,7 @@ docker run -d --name polgate -p 127.0.0.1:8000:8000 -v polgate-data:/data \
     <p>W&nbsp;miejsce <code>sk-or-...</code> wpisujesz klucz dostawcy modelu. Potem otwierasz <code>http://127.0.0.1:8000</code> i&nbsp;logujesz się jako <code>admin</code> hasłem z&nbsp;pierwszej linijki (pokaże je <code>echo $ADMIN_PASSWORD</code>). Tak uruchomiony czat działa tylko na tym komputerze; żeby korzystał z&nbsp;niego cały zespół, wystaw go przez HTTPS według <a href="https://github.com/boromat/polgate/blob/main/README.pl.md#uruchomienie-ze-źródeł" target="_blank" rel="noopener">instrukcji wdrożenia w&nbsp;firmie</a>. W&nbsp;<a href="https://github.com/boromat/polgate/blob/main/evals/README.md" target="_blank" rel="noopener">teście wycieków</a> na 27 rozmowach do dostawcy nie dotarła żadna ze 125 chronionych wartości.</p>
 
     <h3 id="przegladarka"><span class="n" aria-hidden="true">2</span>Jeden tekst, bez instalacji: demo w&nbsp;przeglądarce</h3>
-    <p>Jeśli chcesz tylko bezpiecznie wysłać jeden tekst do ChatGPT albo Claude na ich stronach, użyj <a href="../../demo/">demo PolAnon</a>:</p>
+    <p>Jeśli chcesz tylko bezpiecznie wysłać jeden tekst do ChatGPT albo Claude na ich stronach, użyj <a href="../../polanon/">demo PolAnon</a>:</p>
     <ol class="points">
       <li>Wklej tekst do demo. Poniżej zobaczysz jego wersję, w&nbsp;której dane są zamienione na tokeny.</li>
       <li>Skopiuj tę wersję i&nbsp;wyślij ją w&nbsp;czacie. Model nie zobaczy imion ani numerów.</li>
@@ -231,7 +231,7 @@ print(Anonymizer.restore(answer, result.mapping))
       </details>
       <details>
         <summary>Czy to działa z&nbsp;ChatGPT na chatgpt.com?</summary>
-        <p>Nie bezpośrednio: strona ChatGPT wysyła tekst prosto do OpenAI. Pojedynczy tekst możesz przepuścić przez <a href="../../demo/">demo</a>, tak jak opisuje to droga&nbsp;2. Dla całego zespołu lepszy jest <a href="#polgate">PolGate</a>: firmowy czat, który maskuje dane sam.</p>
+        <p>Nie bezpośrednio: strona ChatGPT wysyła tekst prosto do OpenAI. Pojedynczy tekst możesz przepuścić przez <a href="../../polanon/">demo</a>, tak jak opisuje to droga&nbsp;2. Dla całego zespołu lepszy jest <a href="#polgate">PolGate</a>: firmowy czat, który maskuje dane sam.</p>
       </details>
       <details>
         <summary>Ile to kosztuje?</summary>
@@ -243,7 +243,7 @@ print(Anonymizer.restore(answer, result.mapping))
       <p class="article-cta-title">Zobacz, co zobaczy model.</p>
       <p>Demo działa w&nbsp;Twojej przeglądarce: nic nie jest wysyłane.</p>
       <div class="cta-row">
-        <a class="btn" href="../../demo/">Wypróbuj w&nbsp;przeglądarce</a>
+        <a class="btn" href="../../polanon/">Wypróbuj w&nbsp;przeglądarce</a>
         <a class="more" href="https://github.com/boromat/polgate/blob/main/README.pl.md" target="_blank" rel="noopener">PolGate dla firm</a>
       </div>
       <p class="article-note">PolAnon i&nbsp;PolGate są darmowe, na licencji MIT. Dane w&nbsp;przykładach są fikcyjne.</p>

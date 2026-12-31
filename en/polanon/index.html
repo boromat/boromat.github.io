@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script>document.documentElement.classList.add("js")</script>
+  <title>PolAnon: hide personal data before you paste text into ChatGPT · free online tool</title>
+  <meta name="description" content="A free, Polish-first online pseudonymisation tool: it turns names, PESEL and NIP numbers, addresses and bank accounts in text, Word, Excel and PDF files into labels before they reach ChatGPT, Claude or Gemini, and restores them in the answer. Runs in your browser, nothing is sent.">
+  <meta name="author" content="Mateusz Borowy">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://boromat.pl/en/polanon/">
+  <link rel="alternate" hreflang="pl" href="https://boromat.pl/polanon/">
+  <link rel="alternate" hreflang="en" href="https://boromat.pl/en/polanon/">
+  <link rel="alternate" hreflang="x-default" href="https://boromat.pl/en/polanon/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="pl_PL">
+  <meta property="og:site_name" content="Mateusz Borowy · Projects">
+  <meta property="og:title" content="PolAnon: hide your data before you paste text into ChatGPT">
+  <meta property="og:description" content="Paste text or add a file. The AI gets labels, and you get the answer with the real data. Runs in your browser, nothing is sent.">
+  <meta property="og:url" content="https://boromat.pl/en/polanon/">
+  <meta property="og:image" content="https://boromat.pl/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The words “AI tools that don’t send your data” and the tokens OSOBA_1, PESEL_1, IBAN_1.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PolAnon: hide your data before you paste text into ChatGPT">
+  <meta name="twitter:description" content="Paste text or add a file. The AI gets labels, and you get the answer with the real data. Runs in your browser, nothing is sent.">
+  <meta name="twitter:image" content="https://boromat.pl/assets/og-en.png">
+
+  <link rel="icon" href="../../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../../assets/ikona.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../script.js" defer></script>
+  <script src="../../demo/tool.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://boromat.pl/en/polanon/#app",
+        "name": "PolAnon",
+        "alternateName": [
+          "PolAnon Online",
+          "polanon"
+        ],
+        "url": "https://boromat.pl/en/polanon/",
+        "description": "A free online tool that hides personal data in text and files before you paste them into ChatGPT, Claude or Gemini, and puts it back into the answer. It runs in the browser and sends nothing. Polish-first.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, macOS, Linux, Android, iOS",
+        "browserRequirements": "A current browser with WebAssembly",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "PLN"
+        },
+        "featureList": [
+          "Pseudonymisation of text before it is sent to an AI",
+          "Word, Excel, PDF with text, CSV, TXT and JSON files",
+          "PESEL, NIP, REGON and IBAN validated by checksum",
+          "Polish names in every grammatical case",
+          "Real data restored in the AI's answer",
+          "Runs in the browser, also offline"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Mateusz Borowy",
+          "url": "https://boromat.pl/en/"
+        },
+        "sameAs": [
+          "https://github.com/boromat/polanon",
+          "https://pypi.org/project/polanon/"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://boromat.pl/en/polanon/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does PolAnon send my data anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The tool on this page runs in your browser: the text and the files are processed in your device’s memory and reach no server. The page has a security rule that forbids it to connect to other servers, and once loaded the tool works without the internet. Only what you paste there yourself reaches the AI chat."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this anonymisation under the GDPR?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No, it is pseudonymisation. The data is replaced with labels, and the table that brings it back stays with you. Whoever has that table can restore the original, so the masked text together with the table is still personal data. No tool catches everything either: treat PolAnon as a way to lower the risk, not as a guarantee."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which files can I add?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Word (.docx), Excel (.xlsx), PDF with text, CSV, TXT and JSON, up to 10 files of 25 MB each. Word and Excel files come back in the same format, with their formatting and formulas, and a PDF as a text file. The browser tool does not read scans or photos."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if something was not hidden?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Read the text of step 2 before you send it. If a surname, a name or a number is left in it, select that piece or type it into “Hide this too”: it disappears from the text and from every file. The browser runs the rules only, without a language model, so place names, rare surnames and unusual names can get through."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work on a phone and offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The tool runs in a phone’s browser, and after the first load also without a network. You can add it to the home screen from the browser’s menu and open it like an app."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens to the table of labels?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It lives only in the memory of the open tab. The page does not save it to disk, uses no cookies and sends it to nobody, so once you close or reload the tab the data can no longer be restored. Paste the AI’s answer in the same tab in which you masked the text."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it only for Polish?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is built for Polish first: PESEL, NIP, REGON and Polish names in every grammatical case. E-mail addresses, phone numbers, IBANs, payment cards, API keys and many foreign identifiers are masked in any language, and label names stay Polish: OSOBA means person."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does it cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nothing. The tool on this page is free and needs no account. The PolAnon engine is open source under the MIT licence, also for commercial use."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<a class="skip-link" href="#content">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../">Mateusz Borowy</a>
+    <div class="nav-end">
+      <nav class="nav-links" id="nav-links" aria-label="Page sections">
+        <a href="../#how-it-works">How it works</a>
+        <a href="#tool-section">Try it</a>
+        <a href="../#projects">Projects</a>
+        <a href="../#contact">Contact</a>
+      </nav>
+      <a class="lang" href="../../polanon/" hreflang="pl" lang="pl">PL<span class="sr-only"> – wersja polska</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+        <span class="sr-only">Menu</span>
+        <span class="bar bar-top" aria-hidden="true"></span><span class="bar bar-bottom" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="content" tabindex="-1">
+<section class="hero try-hero" aria-labelledby="page-title">
+  <div class="wrap">
+    <p class="eyebrow">PolAnon Online · free, nothing to install, no account</p>
+    <h1 class="hero-title" id="page-title">Hide your data before you paste text into <span class="accent-text">ChatGPT.</span></h1>
+    <p class="lead">Paste text or add a file. PolAnon turns names, PESEL numbers, addresses and bank accounts into labels right here, in your browser, and puts the real data back into the AI’s answer.</p>
+  </div>
+</section>
+
+<section class="try" id="tool-section" aria-label="The PolAnon tool">
+  <div class="wrap try-wrap" id="tool">
+    <noscript><p class="try-state" data-state="failed"><span class="dot" aria-hidden="true"></span>The tool needs JavaScript: PolAnon runs in your browser, not on a server.</p></noscript>
+  </div>
+
+  <div class="wrap try-wrap tool-after">
+    <div class="panel" id="privacy">
+      <h2>How do I know nothing leaves</h2>
+      <ul class="tool-points">
+        <li><h3>It works offline</h3><p>Once the tool has loaded, turn the network off and keep masking. Your device does the work on the text and the files.</p></li>
+        <li><h3>The browser blocks sending</h3><p>This page’s security rule forbids it to connect to any other server. The counter above the tool shows what your browser measured.</p></li>
+        <li><h3>Nothing is kept</h3><p>No account, cookies, analytics or saving to disk. The table of labels is gone when you close the tab.</p></li>
+        <li><h3>The code is open</h3><p>Anyone can check what <a href="https://github.com/boromat/boromat.github.io/tree/main/demo" target="_blank" rel="noopener">this page</a> and <a href="https://github.com/boromat/polanon" target="_blank" rel="noopener">the PolAnon engine</a> do.</p></li>
+      </ul>
+    </div>
+
+    <div class="panel" id="report">
+      <h2>Something was not hidden? Help make PolAnon better.</h2>
+      <p>Write what kind of data got through, for example a policy number or a double-barrelled surname, and give an example with made-up data in the same layout. Do not send real data.</p>
+      <div class="tool-links">
+        <a class="btn btn-small" href="mailto:mateuszwborowy@gmail.com?subject=PolAnon%3A%20data%20that%20was%20not%20masked">Write an e-mail</a>
+        <a class="more" href="https://github.com/boromat/polanon/issues/new" target="_blank" rel="noopener">Report on GitHub</a>
+      </div>
+    </div>
+
+    <ul class="try-notes">
+      <li>This is pseudonymisation, not anonymisation: whoever holds the table of labels can bring the data back.</li>
+      <li>The browser runs the rules only, without a language model. On <a href="https://github.com/boromat/polanon/blob/main/benchmarks/README.md#on-data-polanon-was-never-tuned-on" target="_blank" rel="noopener">public Polish text</a> they mask 60% of the values whole instead of 77% with the model, so read the result before you send it.</li>
+      <li>The data in the examples is made up. Label names are Polish: OSOBA means person.</li>
+    </ul>
+  </div>
+</section>
+
+<article class="wrap article" aria-label="About PolAnon">
+  <div class="article-body">
+
+    <h2 id="how">How it works</h2>
+    <p>A model does not need a customer’s real data to write a reply. It is enough for it to know that there is a person, their PESEL or their phone number:</p>
+    <ol class="exchange">
+      <li><span class="exchange-step"><span class="n" aria-hidden="true">1</span>You write</span>Odpisz <mark>Janowi Kowalskiemu</mark>, PESEL <mark>50810112354</mark>, tel. <mark>512 345 678</mark>, że korekta jest gotowa.</li>
+      <li class="exchange-model"><span class="exchange-step"><span class="n" aria-hidden="true">2</span>The AI gets</span>Odpisz <span class="tok">&lt;OSOBA_1:celownik&gt;</span>, PESEL <span class="tok">&lt;PESEL_1&gt;</span>, tel. <span class="tok">&lt;TELEFON_1&gt;</span>, że korekta jest gotowa.</li>
+      <li class="exchange-model"><span class="exchange-step"><span class="n" aria-hidden="true">3</span>The AI answers</span>Szanowny Panie <span class="tok">&lt;OSOBA_1:wołacz&gt;</span>, korekta jest gotowa.</li>
+      <li><span class="exchange-step"><span class="n" aria-hidden="true">4</span>You see</span>Szanowny Panie <mark>Janie Kowalski</mark>, korekta jest gotowa.</li>
+    </ol>
+    <p>The table that turns labels back into data never leaves your device. One value keeps one label through the whole conversation and in every file, and when the model asks for another grammatical case, PolAnon declines the name.</p>
+
+    <h2 id="what">What it hides</h2>
+    <ul>
+      <li>Polish first names with surnames in every grammatical case, also in lowercase and without diacritics.</li>
+      <li>PESEL, NIP, REGON, IBAN, Polish ID cards and payment cards, validated by checksum, so an order number stays a number.</li>
+      <li>E-mail addresses, phone numbers, postal addresses and streets.</li>
+      <li>API keys, tokens and passwords in files and logs.</li>
+      <li>Companies by their legal form, IP addresses, links to profiles, passports, driving licences, number plates and VINs.</li>
+    </ul>
+
+    <h2 id="ways">One PolAnon, four ways to use it</h2>
+    <ul class="family">
+      <li><h3>Online <span class="tag">this page</span></h3><p>For anyone who pastes text or a file into an AI chat. Nothing to install and no account, also on a phone.</p></li>
+      <li><h3>On your computer <span class="tag">in the works</span></h3><p>An app for Windows, macOS and Linux with a language model inside: it catches more names and places and needs no trust in any website.</p></li>
+      <li><h3>For companies</h3><p><a href="../#polgate">PolGate</a>: a company chat with GPT and Claude models on your own server, with accounts and an admin panel, built on PolAnon.</p></li>
+      <li><h3>For developers</h3><p>A Python library and a gateway in Docker for your own applications, agents and ready-made tools. <a href="#developers">Described below</a>.</p></li>
+    </ul>
+
+    <h2 id="developers">For developers and integrations</h2>
+    <p>The engine that runs on this page is a Python library with no dependencies in its core, and a gateway compatible with the OpenAI and Anthropic APIs. The code and the documentation are <a href="https://github.com/boromat/polanon" target="_blank" rel="noopener">on GitHub</a>.</p>
+    <h3 id="gateway">A gateway in Docker <span class="tag">no code</span></h3>
+    <p>For ready-made tools that talk to a model: n8n, Open WebUI, LibreChat, Claude Code and any other that connects through the OpenAI or Anthropic API. The gateway stands between the tool and the model’s provider, masks every call and hands the answer back with the real data.</p>
+    <div class="code">
+      <div class="code-head"><span>Terminal</span><button type="button" class="copy" data-copy="export POLANON_UPSTREAM_KEY=sk-...&#10;export POLANON_GATEWAY_KEY=$(openssl rand -hex 16)&#10;docker run --rm -p 127.0.0.1:8787:8787 \&#10;    -e POLANON_UPSTREAM_KEY -e POLANON_GATEWAY_KEY \&#10;    ghcr.io/boromat/polanon-gateway:0.7 \&#10;    --upstream https://api.openai.com/v1">Copy<span class="sr-only"> the commands</span></button></div>
+<pre><code># your provider's key, and the key your tools will send
+export POLANON_UPSTREAM_KEY=sk-...
+export POLANON_GATEWAY_KEY=$(openssl rand -hex 16)
+
+docker run --rm -p 127.0.0.1:8787:8787 \
+    -e POLANON_UPSTREAM_KEY -e POLANON_GATEWAY_KEY \
+    ghcr.io/boromat/polanon-gateway:0.7 \
+    --upstream https://api.openai.com/v1</code></pre>
+    </div>
+    <p>In the tool, set the address <code>http://127.0.0.1:8787/v1</code> and the value of <code>POLANON_GATEWAY_KEY</code> as the API key.</p>
+    <h3 id="python">A Python library <span class="tag">for developers</span></h3>
+    <div class="code">
+      <div class="code-head"><span>Terminal</span><button type="button" class="copy" data-copy="pip install polanon">Copy<span class="sr-only"> the command</span></button></div>
+      <pre><code>pip install polanon</code></pre>
+    </div>
+
+    <h2 id="limits">Before you rely on it</h2>
+    <p>Masking is pseudonymisation, not anonymisation under the GDPR, and no detector catches everything. Treat PolAnon as a way to lower the risk, not as a guarantee, and try it on your own texts. <a href="https://github.com/boromat/polanon/blob/main/docs/THREAT_MODEL.md" target="_blank" rel="noopener">The threat model</a> says what is protected and what is left to you, and <a href="https://github.com/boromat/polanon/blob/main/benchmarks/README.md" target="_blank" rel="noopener">the benchmarks</a> show how much it finds.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details>
+        <summary>Does PolAnon send my data anywhere?</summary>
+        <p>No. The tool on this page runs in your browser: the text and the files are processed in your device’s memory and reach no server. The page has a security rule that forbids it to connect to other servers, and once loaded the tool works without the internet. Only what you paste there yourself reaches the AI chat.</p>
+      </details>
+      <details>
+        <summary>Is this anonymisation under the GDPR?</summary>
+        <p>No, it is pseudonymisation. The data is replaced with labels, and the table that brings it back stays with you. Whoever has that table can restore the original, so the masked text together with the table is still personal data. No tool catches everything either: treat PolAnon as a way to lower the risk, not as a guarantee.</p>
+      </details>
+      <details>
+        <summary>Which files can I add?</summary>
+        <p>Word (.docx), Excel (.xlsx), PDF with text, CSV, TXT and JSON, up to 10 files of 25 MB each. Word and Excel files come back in the same format, with their formatting and formulas, and a PDF as a text file. The browser tool does not read scans or photos.</p>
+      </details>
+      <details>
+        <summary>What if something was not hidden?</summary>
+        <p>Read the text of step 2 before you send it. If a surname, a name or a number is left in it, select that piece or type it into “Hide this too”: it disappears from the text and from every file. The browser runs the rules only, without a language model, so place names, rare surnames and unusual names can get through.</p>
+      </details>
+      <details>
+        <summary>Does it work on a phone and offline?</summary>
+        <p>Yes. The tool runs in a phone’s browser, and after the first load also without a network. You can add it to the home screen from the browser’s menu and open it like an app.</p>
+      </details>
+      <details>
+        <summary>What happens to the table of labels?</summary>
+        <p>It lives only in the memory of the open tab. The page does not save it to disk, uses no cookies and sends it to nobody, so once you close or reload the tab the data can no longer be restored. Paste the AI’s answer in the same tab in which you masked the text.</p>
+      </details>
+      <details>
+        <summary>Is it only for Polish?</summary>
+        <p>It is built for Polish first: PESEL, NIP, REGON and Polish names in every grammatical case. E-mail addresses, phone numbers, IBANs, payment cards, API keys and many foreign identifiers are masked in any language, and label names stay Polish: OSOBA means person.</p>
+      </details>
+      <details>
+        <summary>What does it cost?</summary>
+        <p>Nothing. The tool on this page is free and needs no account. The PolAnon engine is open source under the MIT licence, also for commercial use.</p>
+      </details>
+    </div>
+
+    <aside class="article-cta" aria-label="Use PolAnon">
+      <p class="article-cta-title">Hide your data before you send it.</p>
+      <p>The tool runs in your browser: nothing is sent anywhere.</p>
+      <div class="cta-row">
+        <a class="btn" href="#tool-section">Back to the tool</a>
+        <a class="more" href="https://github.com/boromat/polanon" target="_blank" rel="noopener">PolAnon on GitHub</a>
+      </div>
+      <p class="article-note">The data in the examples is made up.</p>
+    </aside>
+
+  </div>
+</article>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>© 2026 Mateusz Borowy. No cookies, analytics or third-party scripts.</p>
+    <p>The data in the examples is made up.</p>
+  </div>
+</footer>
+
+<p class="sr-only" id="status" role="status" aria-live="polite"></p>
+
+</body>
+</html>

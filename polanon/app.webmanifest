@@ -1,0 +1,16 @@
+{
+  "name": "PolAnon",
+  "short_name": "PolAnon",
+  "description": "Ukrywa dane osobowe w tekście i plikach, zanim trafią do AI. Działa na tym urządzeniu.",
+  "lang": "pl",
+  "start_url": "/polanon/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/ikona.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
