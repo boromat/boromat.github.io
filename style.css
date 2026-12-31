@@ -368,8 +368,8 @@ main:focus { outline: none; }
 
 /* ---------- 3. Projekty ---------- */
 .strip {
-  margin: clamp(40px, 6vw, 56px) auto 0; max-width: 880px;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: clamp(40px, 6vw, 56px) auto 0; max-width: 1040px;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   border-top: 1px solid var(--line);
 }
 .strip a {
@@ -559,6 +559,8 @@ html:not(.js) #try-state, html:not(.js) .needs-js { display: none; }
 /* ---------- Tablet ---------- */
 @media (max-width: 900px) {
   .links > li { grid-template-columns: 200px minmax(0, 1fr); column-gap: 24px; }
+  /* Sześć projektów nie mieści się w jednym rzędzie: dwa rzędy po trzy. */
+  .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
 }
 
 /* ---------- Telefon ---------- */
