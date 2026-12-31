@@ -293,7 +293,8 @@ def test_a_file_name_is_masked_in_the_list_and_the_download(
     expect(row).to_contain_text("Umowa OSOBA_1 PESEL_1-zamaskowany.txt")
     assert "Kowalski" not in page.inner_html("#try-file-list")
     saved = download(page, "Umowa", tmp_path)
-    assert saved.name == "Umowa OSOBA_1 PESEL_1-zamaskowany.txt"
+    # WebKit on Linux writes the spaces of a suggested name as "_".
+    assert saved.name.replace(" ", "_") == "Umowa_OSOBA_1_PESEL_1-zamaskowany.txt"
 
 
 def test_a_dollar_sign_in_a_name_stays_text(page: Page, site: str, tmp_path: Path) -> None:
