@@ -1,0 +1,30 @@
+# PolAnon
+
+> PolAnon is a free, open-source, Polish-first tool that hides personal data before text or files are sent to an AI model such as ChatGPT, Claude or Gemini, and puts the real data back into the model's answer. It is reversible pseudonymisation, not anonymisation.
+
+PolAnon is for everyone, not only for developers. There are four ways to use it:
+
+- [PolAnon Online (Polish)](https://boromat.pl/polanon/): a free tool that runs in the browser, with nothing to install and no account. Paste text or add a Word, Excel, PDF, CSV, TXT or JSON file, copy the masked version into an AI chat, then paste the answer back to restore the data. Nothing is sent anywhere: the page runs the PolAnon engine on the visitor's own device, works offline once loaded and can be added to a phone's home screen.
+- [PolAnon Online (English)](https://boromat.pl/en/polanon/): the same tool with an English interface.
+- [PolGate](https://github.com/boromat/polgate): PolAnon for companies, a self-hosted team chat for GPT and Claude models that masks personal data before it reaches the provider.
+- [The polanon engine](https://github.com/boromat/polanon): a Python library (`pip install polanon`) and an OpenAI- and Anthropic-compatible gateway in Docker, for developers and integrations. MIT licence.
+
+A desktop app for Windows, macOS and Linux is in the works.
+
+## What it masks
+
+- Polish first names with surnames in every grammatical case, and it declines them again in the answer.
+- PESEL, NIP, REGON, IBAN, Polish ID cards and payment cards, validated by checksum.
+- E-mail addresses, phone numbers, postal addresses, companies by legal form, IP addresses, API keys and passwords.
+
+## Limits
+
+- The browser tool runs rules only, without a language model: on public Polish text the rules mask 60% of the values whole, 77% with the spaCy model in the installed version. Read the result before sending it.
+- The browser tool does not read scans or photos.
+- Whoever holds the table of labels can restore the data, so the masked text together with the table is still personal data under the GDPR.
+
+## More
+
+- [How ChatGPT, Claude and the GDPR fit together (Polish)](https://boromat.pl/artykuly/chatgpt-claude-rodo/)
+- [Benchmarks](https://github.com/boromat/polanon/blob/main/benchmarks/README.md)
+- [Threat model](https://github.com/boromat/polanon/blob/main/docs/THREAT_MODEL.md)

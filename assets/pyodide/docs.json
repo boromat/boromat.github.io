@@ -1,0 +1,34 @@
+{
+  "wheels": [
+    {
+      "file": "typing_extensions-4.11.0-py3-none-any.whl",
+      "sha256": "c3f00b6653202513b1f7813ad3c466510ceecc599a37d665a31dcfb5ac7049b9",
+      "from": "pyodide"
+    },
+    {
+      "file": "lxml-5.2.1-cp312-cp312-pyodide_2024_0_wasm32.whl",
+      "sha256": "7213dd8b1c2bd24e37356d74454e463103b86bb5ff7dfaf1bd1794d8ff7ddc02",
+      "from": "pyodide"
+    },
+    {
+      "file": "et_xmlfile-2.0.0-py3-none-any.whl",
+      "sha256": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa",
+      "from": "pypi"
+    },
+    {
+      "file": "openpyxl-3.1.5-py2.py3-none-any.whl",
+      "sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2",
+      "from": "pypi"
+    },
+    {
+      "file": "python_docx-1.2.0-py3-none-any.whl",
+      "sha256": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7",
+      "from": "pypi"
+    },
+    {
+      "file": "pypdf-7.4.2-py3-none-any.whl",
+      "sha256": "50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7",
+      "from": "pypi"
+    }
+  ]
+}

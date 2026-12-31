@@ -13,7 +13,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <link rel="canonical" href="https://boromat.pl/en/demo/">
+  <link rel="canonical" href="https://boromat.pl/en/polanon/">
   <link rel="alternate" hreflang="pl" href="https://boromat.pl/demo/">
   <link rel="alternate" hreflang="en" href="https://boromat.pl/en/demo/">
   <link rel="alternate" hreflang="x-default" href="https://boromat.pl/en/demo/">
@@ -40,7 +40,7 @@
   <link rel="manifest" href="../../site.webmanifest">
   <link rel="stylesheet" href="../../style.css">
   <script src="../../script.js" defer></script>
-  <script src="../../demo/demo.js" defer></script>
+  <script src="../../demo/tool.js" defer></script>
 </head>
 <body>
 
@@ -69,65 +69,42 @@
 
 <section class="hero try-hero" aria-labelledby="hero-title">
   <div class="wrap">
-    <p class="eyebrow">PolAnon · runs in your browser</p>
+    <p class="eyebrow">PolAnon Online · runs in your browser</p>
     <h1 class="hero-title" id="hero-title">See what the model <span class="accent-text">would see.</span></h1>
-    <p class="lead">Type some text with personal data. PolAnon masks it right here, in your browser. Nothing is sent anywhere and no AI model is needed.</p>
+    <p class="lead">Type some text or add a file with personal data. PolAnon masks it right here, in your browser. Nothing is sent anywhere and no AI model is needed.</p>
   </div>
 </section>
 
-<section class="try" id="try" aria-label="Demo">
-  <div class="wrap try-wrap">
-    <div class="try-top">
-      <p class="try-state" id="try-state" role="status" data-state="loading"><span class="dot" aria-hidden="true"></span><span id="try-state-text">Loading PolAnon into your browser…</span></p>
-      <noscript><p class="try-state" data-state="failed"><span class="dot" aria-hidden="true"></span>The demo needs JavaScript: PolAnon runs in your browser.</p></noscript>
-      <button class="btn btn-small" id="try-start" type="button" hidden>Start the demo (about 6&nbsp;MB)</button>
+<section class="try" id="tool-section" aria-label="The PolAnon tool">
+  <div class="wrap try-wrap" id="tool">
+    <noscript><p class="try-state" data-state="failed"><span class="dot" aria-hidden="true"></span>The tool needs JavaScript: PolAnon runs in your browser, not on a server.</p></noscript>
+  </div>
+
+  <div class="wrap try-wrap tool-after">
+    <div class="panel" id="privacy">
+      <h2>How do I know nothing leaves</h2>
+      <ul class="tool-points">
+        <li><h3>It works offline</h3><p>Once the tool has loaded, turn the network off and keep masking. Your device does the work on the text and the files.</p></li>
+        <li><h3>The browser blocks sending</h3><p>This page’s security rule forbids it to connect to any other server. The counter above the tool shows what your browser measured.</p></li>
+        <li><h3>Nothing is kept</h3><p>No account, cookies, analytics or saving to disk. The table of labels is gone when you close the tab.</p></li>
+        <li><h3>The code is open</h3><p>Anyone can check what <a href="https://github.com/boromat/boromat.github.io/tree/main/demo" target="_blank" rel="noopener">this page</a> and <a href="https://github.com/boromat/polanon" target="_blank" rel="noopener">the PolAnon engine</a> do.</p></li>
+      </ul>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title"><span class="n" aria-hidden="true">1</span><label for="try-input">Your text</label></h2>
-        <div class="chips needs-js" role="group" aria-label="Examples">
-          <button type="button" data-example="invoice" aria-pressed="true">Invoice</button>
-          <button type="button" data-example="complaint" aria-pressed="false">Complaint</button>
-          <button type="button" data-example="recruitment" aria-pressed="false">Recruitment</button>
-          <button type="button" data-example="contract" aria-pressed="false">Contract</button>
-        </div>
+    <div class="panel" id="report">
+      <h2>Something was not hidden? Help make PolAnon better.</h2>
+      <p>Write what kind of data got through, for example a policy number or a double-barrelled surname, and give an example with made-up data in the same layout. Do not send real data.</p>
+      <div class="tool-links">
+        <a class="btn btn-small" href="mailto:mateuszwborowy@gmail.com?subject=PolAnon%3A%20data%20that%20was%20not%20masked">Write an e-mail</a>
+        <a class="more" href="https://github.com/boromat/polanon/issues/new" target="_blank" rel="noopener">Report on GitHub</a>
       </div>
-      <textarea class="try-input" id="try-input" rows="4" spellcheck="false" autocomplete="off" aria-describedby="try-input-hint">Please correct the invoice for Jan Kowalski, PESEL 50810112354, account PL61 1090 1014 0000 0712 1981 2874. Send the confirmation to jan.kowalski@example.com.</textarea>
-      <p class="panel-note" id="try-input-hint">Type or paste your own text. The result updates as you type. PolAnon is built for Polish data: PESEL, NIP and Polish names in every grammatical case.</p>
-    </div>
-
-    <div class="panel needs-js">
-      <div class="panel-head">
-        <h2 class="panel-title"><span class="n" aria-hidden="true">2</span>What the model gets</h2>
-        <span class="count" id="try-count"></span>
-        <button type="button" class="copy" id="try-copy" data-copy-custom>Copy<span class="sr-only"> the text for the model</span></button>
-      </div>
-      <div class="try-text" id="try-masked"></div>
-      <p class="panel-note" id="try-none" hidden>No personal data found in this text.</p>
-      <h3 class="try-subtitle" id="try-table-title" hidden>Token table <span>· stays in your browser</span></h3>
-      <table class="tokens" id="try-table" aria-labelledby="try-table-title" hidden>
-        <thead><tr><th scope="col">Token</th><th scope="col">Real value</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-
-    <div class="panel needs-js">
-      <div class="panel-head">
-        <h2 class="panel-title"><span class="n" aria-hidden="true">3</span><label for="try-answer">The model’s answer</label></h2>
-      </div>
-      <textarea class="try-input" id="try-answer" rows="3" spellcheck="false" autocomplete="off" aria-describedby="try-answer-hint"></textarea>
-      <p class="panel-note" id="try-answer-hint">This answer is made up, because the demo is not connected to any model. Change it, or copy the text from step 2 into your own AI chat and paste its answer here. Tokens from the table come back as the real data, and <code>&lt;OSOBA_1:celownik&gt;</code> comes back as the Polish name declined into the dative case.</p>
-      <h3 class="try-subtitle">You see</h3>
-      <div class="try-text" id="try-restored"></div>
     </div>
 
     <ul class="try-notes">
-      <li>Nothing is sent anywhere. Once the demo has loaded, you can turn off the internet and keep masking.</li>
-      <li>The browser runs the rules only, without the spaCy model. On <a href="https://github.com/boromat/polanon/blob/main/benchmarks/README.md#on-data-polanon-was-never-tuned-on" target="_blank" rel="noopener">public Polish text</a> they mask 60% of the values whole instead of 77% with the model, so place names, names off the list and unusual names can slip through.</li>
-      <li>The data in the examples is made up. Token names are Polish: OSOBA means person.</li>
+      <li>This is pseudonymisation, not anonymisation: whoever holds the table of labels can bring the data back.</li>
+      <li>The browser runs the rules only, without a language model. On <a href="https://github.com/boromat/polanon/blob/main/benchmarks/README.md#on-data-polanon-was-never-tuned-on" target="_blank" rel="noopener">public Polish text</a> they mask 60% of the values whole instead of 77% with the model, so read the result before you send it.</li>
+      <li>The data in the examples is made up. Label names are Polish: OSOBA means person.</li>
     </ul>
-    <p class="sr-only" id="try-live" aria-live="polite"></p>
   </div>
 </section>
 

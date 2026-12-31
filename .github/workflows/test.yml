@@ -1,0 +1,46 @@
+# Tests of the PolAnon tool page (polanon/, en/polanon/, demo/, en/demo/) in real browsers.
+#
+# The page is served from the checkout and driven with Playwright: text and files are masked and
+# downloaded, and the tests fail if the page sends a request anywhere but to itself, keeps anything
+# in the browser, or masks a text differently than the same polanon does in plain Python.
+name: Test the PolAnon tool
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the tests and the polanon the page serves
+        run: |
+          pip install --quiet -r tests/requirements.txt
+          pip install --quiet --no-deps assets/pyodide/polanon-*.whl
+          python -m playwright install --with-deps ${{ matrix.browser }}
+
+      - name: The tool's own check, in plain Python
+        run: python demo/glue.py --self-test
+
+      - name: The page in ${{ matrix.browser }}
+        run: python -m pytest tests --browser ${{ matrix.browser }} -q

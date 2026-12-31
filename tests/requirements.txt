@@ -1,0 +1,9 @@
+# Tests of the PolAnon tool page: pytest drives real browsers with Playwright.
+#   pip install -r tests/requirements.txt && python -m playwright install chromium firefox webkit
+# polanon is pinned by assets/pyodide/polanon.json: the tests compare the page with that version.
+pytest>=8
+pytest-playwright>=0.5
+pypdf>=6.21.1
+python-docx>=1.1
+openpyxl>=3.1
+lxml>=5.0
