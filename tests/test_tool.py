@@ -30,7 +30,7 @@ def unpacked(path: Path) -> str:
 
 def download(page: Page, name: str, folder: Path) -> Path:
     """Press Download on a file's row and save what the tool hands over."""
-    row = page.locator("#try-file-list li", has_text=name)
+    row = page.locator("#try-file-list li", has_text=Path(name).stem)
     with page.expect_download() as caught:
         row.locator("button[data-download]").click()
     target = folder / caught.value.suggested_filename
@@ -102,6 +102,7 @@ def test_the_page_matches_the_library(page: Page, site: str) -> None:
     open_tool(page, site)
     for text in json.loads((ROOT / "tests/data_texts.json").read_text(encoding="utf-8")):
         want = anonymizer.anonymize_sync(text).anonymized
+        page.click("#try-clear")  # a new session numbers from one, as the library does here
         page.fill("#try-input", text)
         expect(page.locator("#try-masked")).to_have_text(want)
 
@@ -112,12 +113,12 @@ def test_the_page_matches_the_library(page: Page, site: str) -> None:
 @pytest.mark.parametrize(
     ("name", "saved_as"),
     [
-        ("umowa.docx", "umowa.docx"),
-        ("klienci.xlsx", "klienci.xlsx"),
-        ("pismo.pdf", "pismo.txt"),
-        ("lista.csv", "lista.csv"),
-        ("dane.json", "dane.json"),
-        ("notatka.txt", "notatka.txt"),
+        ("umowa.docx", "umowa-zamaskowany.docx"),
+        ("klienci.xlsx", "klienci-zamaskowany.xlsx"),
+        ("pismo.pdf", "pismo-zamaskowany.txt"),
+        ("lista.csv", "lista-zamaskowany.csv"),
+        ("dane.json", "dane-zamaskowany.json"),
+        ("notatka.txt", "notatka-zamaskowany.txt"),
     ],
 )
 def test_a_file_is_masked_and_downloaded(
@@ -125,7 +126,7 @@ def test_a_file_is_masked_and_downloaded(
 ) -> None:
     open_tool(page, site)
     add_files(page, samples / name)
-    row = page.locator("#try-file-list li", has_text=name)
+    row = page.locator("#try-file-list li", has_text=saved_as)
     expect(row).to_have_attribute("data-state", "done")
     expect(row).to_contain_text("zamaskowano")
     saved = download(page, name, tmp_path)
@@ -167,7 +168,7 @@ def test_one_person_has_one_label_in_text_and_files(page: Page, site: str, sampl
     )
     people = page.locator("#try-table tbody tr", has_text="Jan Kowalski")
     expect(people).to_have_count(1)
-    # Removing the files leaves the text masked, with the person numbered from one again.
+    # Removing the files leaves the text masked, with the same labels.
     page.locator("#try-file-list button[data-remove]").first.click()
     page.locator("#try-file-list button[data-remove]").first.click()
     expect(page.locator("#try-file-list")).to_be_hidden()
@@ -195,7 +196,9 @@ def test_a_file_the_tool_cannot_read_says_why(
     expect(row).to_have_attribute("data-state", "error")
     expect(row).to_contain_text(message)
     expect(row.locator("button[data-download]")).to_have_count(0)
-    # The text beside it is still masked.
+    # The text beside it is still masked, and can be taken.
+    expect(page.locator("#try-copy")).to_be_enabled()
+    expect(page.locator("#try-count")).to_have_text("Zamaskowano: 4")
     assert "<OSOBA_1" in masked_text(page)
 
 
@@ -209,6 +212,140 @@ def test_at_most_ten_files(page: Page, site: str, samples: Path, tmp_path: Path)
     page.set_input_files("#try-files", [str(path) for path in many])
     expect(page.locator("#try-file-list li")).to_have_count(10)
     expect(page.locator("#try-file-note")).to_contain_text("Najwyżej 10 plików")
+
+
+# ---------- One session ----------
+
+
+def test_the_answer_goes_to_the_right_person_after_a_file(
+    page: Page, site: str, tmp_path: Path
+) -> None:
+    note = tmp_path / "notatka.txt"
+    note.write_text("Klientka Anna Nowak czeka.", encoding="utf-8")
+    open_tool(page, site)
+    page.fill("#try-input", "Klient Jan Kowalski prosi o zwrot.")
+    expect(page.locator("#try-masked")).to_have_text("Klient <OSOBA_1> prosi o zwrot.")
+    add_files(page, note)
+    page.fill("#try-answer", "Zwrot dla <OSOBA_1> zatwierdzony.")
+    expect(page.locator("#try-restored")).to_have_text("Zwrot dla Jan Kowalski zatwierdzony.")
+
+
+def test_nothing_stale_can_be_taken_while_masking(page: Page, site: str, tmp_path: Path) -> None:
+    note = tmp_path / "duza.txt"
+    note.write_text("Klientka Anna Nowak czeka na Zetkę. " * 4000, encoding="utf-8")
+    open_tool(page, site)
+    add_files(page, note)
+    expect(page.locator("#try-copy")).to_be_enabled()
+    states = """() => [
+        document.querySelector('#try-copy').disabled,
+        document.querySelector('#try-copy-restored').disabled,
+        document.querySelector('#try-answer').readOnly,
+        document.querySelector('button[data-download]') === null
+            || document.querySelector('button[data-download]').disabled,
+        document.querySelector('#tool').getAttribute('aria-busy') === 'true',
+    ]"""
+    # Read in the same task as the change, so no result can have come in between.
+    typed = page.evaluate(
+        """() => {
+            const field = document.querySelector('#try-input');
+            field.value = 'Pisze Piotr Wiśniewski.';
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            return (%s)();
+        }"""
+        % states
+    )
+    assert typed == [True] * 5
+    expect(page.locator("#try-copy")).to_be_enabled(timeout=60_000)
+    expect(page.locator("#try-masked")).to_have_text("Pisze <OSOBA_3>.")
+    page.fill("#try-term", "Zetkę")
+    hidden = page.evaluate(
+        "() => { document.querySelector('#try-hide').click(); return (%s)(); }" % states
+    )
+    assert hidden == [True] * 5
+    expect(page.locator("#try-copy")).to_be_enabled(timeout=60_000)
+    assert "Zetkę" not in unpacked(download(page, "duza", tmp_path))
+
+
+def test_a_file_that_changed_after_its_download_says_so(
+    page: Page, site: str, tmp_path: Path
+) -> None:
+    note = tmp_path / "notatka.txt"
+    note.write_text("Dzwonił Brzoza w sprawie umowy.", encoding="utf-8")
+    open_tool(page, site)
+    add_files(page, note)
+    row = page.locator("#try-file-list li")
+    assert "Brzoza" in unpacked(download(page, "notatka", tmp_path))
+    expect(row).not_to_contain_text("pobierz go jeszcze raz")
+    page.fill("#try-input", "Odpisz: pan Ewa Brzoza.")
+    expect(row).to_contain_text("pobierz go jeszcze raz")
+    assert "Brzoza" not in unpacked(download(page, "notatka", tmp_path))
+    expect(row).not_to_contain_text("pobierz go jeszcze raz")
+
+
+def test_a_file_name_is_masked_in_the_list_and_the_download(
+    page: Page, site: str, tmp_path: Path
+) -> None:
+    note = tmp_path / "Umowa Jan Kowalski 50810112354.txt"
+    note.write_text("Zleceniobiorca: Jan Kowalski.", encoding="utf-8")
+    open_tool(page, site)
+    add_files(page, note)
+    row = page.locator("#try-file-list li")
+    expect(row).to_contain_text("Umowa OSOBA_1 PESEL_1-zamaskowany.txt")
+    assert "Kowalski" not in page.inner_html("#try-file-list")
+    saved = download(page, "Umowa", tmp_path)
+    assert saved.name == "Umowa OSOBA_1 PESEL_1-zamaskowany.txt"
+
+
+def test_a_dollar_sign_in_a_name_stays_text(page: Page, site: str, tmp_path: Path) -> None:
+    note = tmp_path / "cena $& netto.txt"
+    note.write_text("Jan Kowalski", encoding="utf-8")
+    open_tool(page, site)
+    add_files(page, note)
+    expect(page.locator("#try-previews summary")).to_contain_text("cena $& netto")
+    label = page.locator("#try-file-list button[data-download]").get_attribute("aria-label")
+    assert label == "Pobierz zamaskowany plik cena $& netto-zamaskowany.txt"
+
+
+def test_a_word_over_the_limit_is_not_dropped_silently(page: Page, site: str) -> None:
+    open_tool(page, site)
+    page.evaluate(
+        """() => {
+            for (let number = 0; number <= 200; number += 1) {
+                document.querySelector('#try-term').value = 'wyraz' + number;
+                document.querySelector('#try-hide').click();
+            }
+        }"""
+    )
+    expect(page.locator("#try-terms li")).to_have_count(200, timeout=60_000)
+    expect(page.locator("#try-hide-note")).to_contain_text("200")
+
+
+def test_clear_forgets_files_words_and_labels(page: Page, site: str, samples: Path) -> None:
+    open_tool(page, site)
+    add_files(page, samples / "notatka.txt")
+    page.fill("#try-term", "Zetka")
+    page.click("#try-hide")
+    page.click("#try-clear")
+    expect(page.locator("#try-file-list")).to_be_hidden()
+    expect(page.locator("#try-terms")).to_be_hidden()
+    expect(page.locator("#try-table")).to_be_hidden()
+    page.fill("#try-input", "Pisze Anna Nowak.")
+    expect(page.locator("#try-masked")).to_have_text("Pisze <OSOBA_1>.")
+
+
+def test_clear_while_a_file_is_being_masked(page: Page, site: str, samples: Path) -> None:
+    """The first file waits for the packages that read it; Clear pressed meanwhile still wins."""
+    open_tool(page, site)
+    page.fill("#try-term", "Zetka")
+    page.click("#try-hide")
+    page.set_input_files("#try-files", str(samples / "umowa.docx"))
+    page.click("#try-clear")
+    page.fill("#try-input", "Pisze Anna Nowak.")
+    expect(page.locator("#try-copy")).to_be_enabled(timeout=60_000)
+    expect(page.locator("#try-masked")).to_have_text("Pisze <OSOBA_1>.")
+    expect(page.locator("#try-table tbody tr")).to_have_count(1)
+    expect(page.locator("#try-file-list li")).to_have_count(0)
+    expect(page.locator("#try-terms li")).to_have_count(0)
 
 
 # ---------- Hiding by hand ----------
@@ -316,6 +453,7 @@ def test_nothing_is_kept_in_the_browser(page: Page, site: str, samples: Path) ->
 
 def test_it_works_with_the_network_off(page: Page, site: str) -> None:
     open_tool(page, site)
+    page.click("#try-clear")
     page.context.set_offline(True)
     page.fill("#try-input", "Anna Nowak, tel. 600 700 800.")
     expect(page.locator("#try-masked")).to_have_text("<OSOBA_1>, tel. <TELEFON_1>.")
