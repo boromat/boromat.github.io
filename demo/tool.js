@@ -25,15 +25,19 @@
     examples: "Examples",
     exampleNames: { invoice: "Invoice", complaint: "Complaint", recruitment: "Recruitment", contract: "Contract" },
     clear: "Clear",
-    inputHint: "Type or paste your own text. The result changes as you type.",
+    inputHint: "Type or paste your own text. The result changes as you type. Clear starts over: it removes the text, files, hidden words and labels.",
     drop: "Drop files here or choose them from your disk",
     dropHint: "Word, Excel, PDF with text, CSV, TXT, JSON · up to 10 files, 25 MB each",
     filesLabel: "Add files",
     fileList: "Your files",
     masking: "masking…",
+    maskFailed: "This text could not be masked. Change it and try again.",
+    changed: "the masked file has changed, download it again",
+    suffix: "masked",
+    tooManyTerms: "Up to 200 words can be hidden, so the last one was not added. Remove one to add another.",
     fileDone: "masked: {n}",
     fileNone: "no personal data found",
-    asText: "saved as text: {name}",
+    asText: "saved as text",
     download: "Download",
     downloadOf: "Download the masked {name}",
     remove: "Remove",
@@ -89,15 +93,19 @@
     examples: "Przykłady",
     exampleNames: { faktura: "Faktura", reklamacja: "Reklamacja", rekrutacja: "Rekrutacja", umowa: "Umowa" },
     clear: "Wyczyść",
-    inputHint: "Wpisz albo wklej własny tekst. Wynik zmienia się na bieżąco.",
+    inputHint: "Wpisz albo wklej własny tekst. Wynik zmienia się na bieżąco. „Wyczyść” zaczyna od nowa: usuwa tekst, pliki, ukryte słowa i etykiety.",
     drop: "Upuść tu pliki albo wybierz je z dysku",
     dropHint: "Word, Excel, PDF z tekstem, CSV, TXT, JSON · do 10 plików po 25 MB",
     filesLabel: "Dodaj pliki",
     fileList: "Twoje pliki",
     masking: "maskuję…",
+    maskFailed: "Tego tekstu nie udało się zamaskować. Zmień go i spróbuj ponownie.",
+    changed: "zamaskowany plik się zmienił, pobierz go jeszcze raz",
+    suffix: "zamaskowany",
+    tooManyTerms: "Można ukryć najwyżej 200 słów, więc ostatnie nie zostało dodane. Usuń któreś, żeby dodać następne.",
     fileDone: "zamaskowano: {n}",
     fileNone: "nie znaleziono danych osobowych",
-    asText: "zapisany jako tekst: {name}",
+    asText: "zapisany jako tekst",
     download: "Pobierz",
     downloadOf: "Pobierz zamaskowany plik {name}",
     remove: "Usuń",
@@ -194,6 +202,13 @@
     return el;
   }
 
+  // Wstawia wartości do szablonu dosłownie: „$&” w nazwie pliku to nie polecenie dla replace().
+  function fmt(template, values) {
+    return template.replace(/\{(\w+)\}/g, function (whole, key) {
+      return Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : whole;
+    });
+  }
+
   function sr(text) { return h("span", { "class": "sr-only", text: text }); }
 
   function title(number, content) {
@@ -206,7 +221,7 @@
   ]);
   var stateText = state.lastChild;
   var startBtn = h("button", { "class": "btn btn-small", id: "try-start", type: "button", hidden: true, text: T.start });
-  var privateNote = h("p", { "class": "try-private", id: "try-private", text: T.private.replace("{n}", "0") });
+  var privateNote = h("p", { "class": "try-private", id: "try-private", text: fmt(T.private, { n: 0 }) });
 
   var input = h("textarea", { "class": "try-input", id: "try-input", rows: "4", spellcheck: "false", autocomplete: "off", "aria-describedby": "try-input-hint" });
   input.value = EXAMPLES[firstExample];
@@ -229,10 +244,12 @@
   var outputs = h("div", { id: "try-outputs" }, [maskedOut, noneNote, previews]);
   var termInput = h("input", { type: "text", "class": "tool-term", id: "try-term", autocomplete: "off", spellcheck: "false", maxlength: "200", placeholder: T.hidePlaceholder, "aria-describedby": "try-hide-hint" });
   var hideBtn = h("button", { type: "submit", "class": "btn btn-small", id: "try-hide", text: T.hide });
+  var hideNote = h("p", { "class": "panel-note tool-error", id: "try-hide-note", role: "alert", hidden: true });
   var hideForm = h("form", { "class": "tool-hide", id: "try-hide-form" }, [
     h("label", { "class": "try-subtitle", "for": "try-term", text: T.hideTitle }),
     h("div", { "class": "tool-hide-row" }, [termInput, hideBtn]),
-    h("p", { "class": "panel-note", id: "try-hide-hint", text: T.hideHint })
+    h("p", { "class": "panel-note", id: "try-hide-hint", text: T.hideHint }),
+    hideNote
   ]);
   var termsTitle = h("h3", { "class": "try-subtitle", id: "try-terms-title", hidden: true, text: T.hidden });
   var termList = h("ul", { "class": "tool-terms", id: "try-terms", "aria-labelledby": "try-terms-title", hidden: true });
@@ -276,10 +293,13 @@
   ].forEach(function (el) { root.appendChild(el); });
 
   // ---------- Stan ----------
-  var worker = null, isReady = false, jobId = 0, lastMask = 0, lastRestore = 0, lastFiles = 0;
-  var mapping = {}, maskedText = "", restoredText = "", exampleMode = true, answerTouched = false;
-  var files = [];        // { id, name, pending, error, out, count, preview, cut }
-  var downloads = {};    // id zadania -> nazwa pliku do zapisania
+  var worker = null, isReady = false, jobId = 0, lastRestore = 0, lastTerms = 0;
+  // Wynik jest aktualny dopiero, gdy nic nie czeka: ani zmiana do wysłania, ani zadanie w workerze.
+  var textDirty = true, termsDirty = false, maskFailed = false, inFlight = {};
+  var terms = [];
+  var mapping = {}, maskedText = "", restoredText = "", restoredFresh = false, exampleMode = true, answerTouched = false;
+  var files = [];        // { id, name, pending, error, out, count, preview, cut, rev, saved }
+  var downloads = {};    // id zadania -> { file, name, rev } do zapisania
   var workerForeign = 0, fileSeq = 0;
   var maskTimer = null, restoreTimer = null, announceTimer = null;
 
@@ -302,7 +322,7 @@
         return new URL(entry.name, location.href).origin !== location.origin;
       }).length;
     } catch (e) { own = 0; }
-    privateNote.textContent = T.private.replace("{n}", String(own + workerForeign));
+    privateNote.textContent = fmt(T.private, { n: own + workerForeign });
     privateNote.setAttribute("data-foreign", String(own + workerForeign));
   }
 
@@ -324,8 +344,25 @@
     el.appendChild(document.createTextNode(text.slice(last)));
   }
 
+  function isBusy() {
+    return textDirty || termsDirty || Object.keys(inFlight).length > 0 || files.some(function (file) { return file.pending; });
+  }
+
+  // Dopóki trwa maskowanie, nie da się zabrać starego wyniku ani wkleić do niego odpowiedzi.
+  function drawBusy() {
+    var busy = isBusy();
+    root.setAttribute("aria-busy", busy ? "true" : "false");
+    copyBtn.disabled = busy || !maskedText;
+    copyRestoredBtn.disabled = busy || !restoredFresh || !restoredText;
+    answer.readOnly = busy;
+    Array.prototype.forEach.call(fileList.querySelectorAll("button[data-download]"), function (button) { button.disabled = busy; });
+    var shown = Object.keys(mapping).length;
+    count.textContent = busy && isReady ? T.masking : shown ? fmt(T.count, { n: shown }) : "";
+  }
+
   function drawMasked() {
-    drawTokens(maskedOut, maskedText);
+    if (maskFailed) maskedOut.textContent = T.maskFailed;
+    else drawTokens(maskedOut, maskedText);
     var tokens = Object.keys(mapping);
     tbody.textContent = "";
     tokens.forEach(function (token) {
@@ -336,9 +373,7 @@
     });
     table.hidden = tokens.length === 0;
     tableTitle.hidden = tokens.length === 0;
-    noneNote.hidden = tokens.length > 0 || !input.value.trim();
-    count.textContent = tokens.length ? T.count.replace("{n}", tokens.length) : "";
-    copyBtn.disabled = !maskedText;
+    noneNote.hidden = maskFailed || tokens.length > 0 || !input.value.trim();
     drawPreviews();
   }
 
@@ -351,7 +386,7 @@
       var text = h("div", { "class": "try-text" });
       drawTokens(text, file.preview);
       var details = h("details", { "class": "tool-preview", "data-file": file.id }, [
-        h("summary", { text: T.preview.replace("{name}", file.out) }), text
+        h("summary", { text: fmt(T.preview, { name: file.out }) }), text
       ]);
       if (file.cut) details.appendChild(h("p", { "class": "panel-note", text: T.previewCut }));
       details.open = !!open[file.id];
@@ -370,24 +405,26 @@
         status.textContent = T.errors[file.error] || T.errors.failed;
         status.className += " tool-error";
       } else {
-        status.textContent = file.count ? T.fileDone.replace("{n}", file.count) : T.fileNone;
-        if (file.out !== file.name) status.textContent += " · " + T.asText.replace("{name}", file.out);
-        actions.appendChild(h("button", { type: "button", "class": "copy", "data-download": file.id, "aria-label": T.downloadOf.replace("{name}", file.out), text: T.download }));
+        status.textContent = file.count ? fmt(T.fileDone, { n: file.count }) : T.fileNone;
+        if (/\.pdf$/i.test(file.name)) status.textContent += " · " + T.asText;
+        if (file.saved && file.saved !== file.rev) status.appendChild(h("strong", { "class": "tool-error", text: " · " + T.changed }));
+        actions.appendChild(h("button", { type: "button", "class": "copy", "data-download": file.id, "aria-label": fmt(T.downloadOf, { name: file.out }), text: T.download }));
       }
-      actions.appendChild(h("button", { type: "button", "class": "copy", "data-remove": file.id, "aria-label": T.removeOf.replace("{name}", file.name), text: T.remove }));
+      actions.appendChild(h("button", { type: "button", "class": "copy", "data-remove": file.id, "aria-label": fmt(T.removeOf, { name: file.out || file.name }), text: T.remove }));
       fileList.appendChild(h("li", { "data-file": file.id, "data-state": file.pending ? "pending" : file.error ? "error" : "done" }, [
-        h("span", { "class": "tool-file-name", text: file.name }), status, actions
+        h("span", { "class": "tool-file-name", text: file.out || file.name }), status, actions
       ]));
     });
     fileList.hidden = files.length === 0;
+    drawBusy();
   }
 
-  function drawTerms(terms) {
+  function drawTerms() {
     termList.textContent = "";
     terms.forEach(function (term) {
       termList.appendChild(h("li", {}, [
         h("span", { text: term }),
-        h("button", { type: "button", "data-term": term, "aria-label": T.unhide.replace("{term}", term), text: "×" })
+        h("button", { type: "button", "data-term": term, "aria-label": fmt(T.unhide, { term: term }), text: "×" })
       ]));
     });
     termList.hidden = terms.length === 0;
@@ -402,21 +439,28 @@
       if (s[1]) restoredOut.appendChild(h("mark", { title: s[1], text: s[0] }));
       else restoredOut.appendChild(document.createTextNode(s[0]));
     });
-    copyRestoredBtn.disabled = !restoredText;
+    restoredFresh = true;
+    drawBusy();
   }
 
   function buildAnswer() {
-    var used = {}, parts = [];
+    // Numery etykiet zależą od tego, co było wcześniej, więc liczy się kolejność w tym tekście.
+    var used = {}, parts = [], all = [], byLabel = {}, m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(maskedText))) {
+      var name = m[1] + ">", label = name.replace(/^<|_\d+>$/g, "");
+      if (all.indexOf(name) !== -1) continue;
+      all.push(name);
+      (byLabel[label] = byLabel[label] || []).push(name);
+    }
     ANSWER.forEach(function (row) {
-      var token = "<" + row[0] + "_" + row[1] + ">";
-      if (!Object.prototype.hasOwnProperty.call(mapping, token)) return;
+      var token = (byLabel[row[0]] || [])[row[1] - 1];
+      if (!token) return;
       used[token] = true;
-      parts.push(row[2]
-        .replace(/\{t:([^}]+)\}/, "<" + row[0] + "_" + row[1] + ":$1>")
-        .replace("{t}", token));
+      parts.push(row[2].replace(/\{t(:[^}]+)?\}/, function (whole, form) { return token.slice(0, -1) + (form || "") + ">"; }));
     });
-    var rest = Object.keys(mapping).filter(function (t) { return !used[t]; });
-    if (rest.length) parts.push(T.rest.replace("{list}", rest.join(", ")));
+    var rest = all.filter(function (t) { return !used[t]; });
+    if (rest.length) parts.push(fmt(T.rest, { list: rest.join(", ") }));
     return parts.join(" ");
   }
 
@@ -424,13 +468,30 @@
   function send(job, transfer) {
     jobId += 1;
     job.id = jobId;
+    if (job.type !== "restore" && job.type !== "getFile") inFlight[jobId] = true;
     worker.postMessage(job, transfer || []);
     return jobId;
   }
 
-  function requestMask() {
-    if (!isReady) return;
-    lastMask = send({ type: "mask", text: input.value });
+  // Wysyła to, co się zmieniło, gdy worker skończy poprzednie: z wielu zmian liczy się ostatnia.
+  function pump() {
+    if (isReady && !maskTimer && !Object.keys(inFlight).length) {
+      if (termsDirty) {
+        termsDirty = false;
+        lastTerms = send({ type: "terms", terms: terms });
+      } else if (textDirty) {
+        textDirty = false;
+        send({ type: "mask", text: input.value });
+      }
+    }
+    drawBusy();
+  }
+
+  function requestMask(delay) {
+    textDirty = true;
+    clearTimeout(maskTimer);
+    maskTimer = delay ? setTimeout(function () { maskTimer = null; pump(); }, delay) : null;
+    pump();
   }
 
   function requestRestore() {
@@ -438,13 +499,9 @@
     lastRestore = send({ type: "restore", text: answer.value });
   }
 
-  function currentTerms() {
-    return Array.prototype.map.call(termList.querySelectorAll("button[data-term]"), function (b) { return b.getAttribute("data-term"); });
-  }
-
-  function applyFiles(data) {
+  function applyFiles(list) {
     var known = {};
-    data.files.forEach(function (entry) { known[entry.id] = entry; });
+    list.forEach(function (entry) { known[entry.id] = entry; });
     files.forEach(function (file) {
       var entry = known[file.id];
       if (!entry) return;
@@ -454,9 +511,9 @@
       file.count = entry.count;
       file.preview = entry.preview;
       file.cut = entry.cut;
+      file.rev = entry.rev;
     });
     drawFiles();
-    drawTerms(data.terms);
   }
 
   function save(name, bytes) {
@@ -474,9 +531,8 @@
     if (msg.type === "failed") { fail(); return; }
     if (msg.type === "ready") {
       isReady = true;
-      setState("ready", T.ready.replace("{v}", msg.version));
+      setState("ready", fmt(T.ready, { v: msg.version }));
       drawPrivate();
-      if (currentTerms().length) send({ type: "terms", terms: currentTerms() });
       files.forEach(sendFile);
       requestMask();
       return;
@@ -484,35 +540,55 @@
     if (msg.type !== "result") return;
     workerForeign = msg.foreign || 0;
     drawPrivate();
-    if (msg.kind === "addFile" || msg.kind === "removeFile" || msg.kind === "terms") {
+    delete inFlight[msg.id];
+    if (msg.kind === "addFile" || msg.kind === "removeFile" || msg.kind === "terms" || msg.kind === "clear") {
       if (msg.error) {
-        files.forEach(function (file) { if (file.job === msg.id) { file.pending = false; file.error = "failed"; } });
+        // Po nieudanej zmianie słów kopie wszystkich wysłanych plików mogą być nieaktualne.
+        files.forEach(function (file) {
+          if (file.job === msg.id || (msg.kind === "terms" && file.job && !inFlight[file.job])) { file.pending = false; file.error = "failed"; }
+        });
         drawFiles();
-      } else if (msg.id >= lastFiles) {
-        lastFiles = msg.id;
-        applyFiles(msg.data);
+      } else {
+        if (msg.id === lastTerms && !termsDirty) {
+          terms = msg.data.terms;
+          drawTerms();
+          hideNote.textContent = msg.data.dropped ? T.tooManyTerms : "";
+          hideNote.hidden = !msg.data.dropped;
+        }
+        applyFiles(msg.data.files);
       }
-      requestMask();
+      // Tekst maskuje się po każdej z tych zmian; trwające pisanie i tak wyśle go za chwilę.
+      textDirty = true;
+      pump();
       return;
     }
     if (msg.kind === "getFile") {
-      var name = downloads[msg.id];
+      var wanted = downloads[msg.id];
       delete downloads[msg.id];
-      if (!msg.error && name) save(name, msg.data.bytes);
+      if (!msg.error && wanted) {
+        save(wanted.name, msg.data.bytes);
+        wanted.file.saved = wanted.rev;
+        drawFiles();
+      }
       return;
     }
-    if (msg.error) return;
-    if (msg.kind === "mask" && msg.id === lastMask) {
-      maskedText = msg.data.masked;
-      mapping = msg.data.mapping;
+    if (msg.kind === "mask") {
+      // Wynik sprzed ostatniej zmiany nie trafia na stronę.
+      if (textDirty || termsDirty || Object.keys(inFlight).length) { pump(); return; }
+      maskFailed = !!msg.error;
+      maskedText = msg.error ? "" : msg.data.masked;
+      mapping = msg.error ? {} : msg.data.mapping;
+      if (!msg.error) applyFiles(msg.data.files);
       drawMasked();
-      say(T.count.replace("{n}", Object.keys(mapping).length));
+      restoredFresh = false;
+      drawBusy();
+      say(maskFailed ? T.maskFailed : fmt(T.count, { n: Object.keys(mapping).length }));
       if (!answerTouched) {
         answer.value = exampleMode ? buildAnswer() : "";
         answerHint.textContent = exampleMode ? T.answerMock : T.answerHint;
       }
       requestRestore();
-    } else if (msg.kind === "restore" && msg.id === lastRestore) {
+    } else if (msg.kind === "restore" && msg.id === lastRestore && !msg.error) {
       drawRestored(msg.data);
     }
   }
@@ -542,7 +618,7 @@
     if (!file.bytes) return;
     var bytes = file.bytes;
     file.bytes = null;
-    file.job = send({ type: "addFile", fid: file.id, name: file.name, bytes: bytes }, [bytes]);
+    file.job = send({ type: "addFile", fid: file.id, name: file.name, suffix: T.suffix, bytes: bytes }, [bytes]);
   }
 
   function addFiles(list) {
@@ -554,7 +630,7 @@
         return;
       }
       fileSeq += 1;
-      var file = { id: "f" + fileSeq, name: picked.name, pending: true, error: "", out: "", count: 0, preview: "", cut: false, bytes: null, job: 0 };
+      var file = { id: "f" + fileSeq, name: picked.name, pending: true, error: "", out: "", count: 0, preview: "", cut: false, rev: 0, saved: 0, bytes: null, job: 0 };
       files.push(file);
       if (picked.size > MAX_FILE_BYTES) {
         file.pending = false;
@@ -565,6 +641,7 @@
         if (files.indexOf(file) === -1) return;
         file.bytes = bytes;
         if (isReady) sendFile(file);
+        drawBusy();
       }, function () {
         file.pending = false;
         file.error = "unreadable";
@@ -580,7 +657,8 @@
     files.splice(files.indexOf(file), 1);
     drawFiles();
     drawPreviews();
-    if (isReady && !file.bytes && file.error !== "too_big") send({ type: "removeFile", fid: id });
+    if (isReady && file.job) send({ type: "removeFile", fid: id });
+    drawBusy();
   }
 
   fileInput.addEventListener("change", function () {
@@ -606,33 +684,33 @@
     } else if (button.hasAttribute("data-download") && isReady) {
       var id = button.getAttribute("data-download");
       var file = files.filter(function (f) { return f.id === id; })[0];
-      if (file) downloads[send({ type: "getFile", fid: id })] = file.out;
+      if (file) downloads[send({ type: "getFile", fid: id })] = { file: file, name: file.out, rev: file.rev };
     }
   });
 
   // ---------- Ręczne ukrywanie ----------
-  function setTerms(terms) {
-    drawTerms(terms);
+  function setTerms(list) {
+    terms = list;
+    termsDirty = true;
+    drawTerms();
     files.forEach(function (file) { if (!file.error) file.pending = true; });
     drawFiles();
-    if (isReady) send({ type: "terms", terms: terms });
+    pump();
   }
 
   hideForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var term = termInput.value.replace(/\s+/g, " ").trim();
     if (term.length < 2 || /<[A-Z_]+_\d+/.test(term)) return;
-    var terms = currentTerms();
-    if (terms.indexOf(term) === -1) terms.push(term);
     termInput.value = "";
-    setTerms(terms);
+    setTerms(terms.indexOf(term) === -1 ? terms.concat(term) : terms);
   });
 
   termList.addEventListener("click", function (e) {
     var button = e.target.closest && e.target.closest("button[data-term]");
     if (!button) return;
     var gone = button.getAttribute("data-term");
-    setTerms(currentTerms().filter(function (term) { return term !== gone; }));
+    setTerms(terms.filter(function (term) { return term !== gone; }));
   });
 
   // Zaznaczenie w zamaskowanym tekście albo w podglądzie pliku trafia do pola „Ukryj też to”.
@@ -647,13 +725,14 @@
   input.addEventListener("input", function () {
     chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
     exampleMode = false;
-    clearTimeout(maskTimer);
-    maskTimer = setTimeout(requestMask, 120);
+    requestMask(250);
   });
 
   answer.addEventListener("input", function () {
     answerTouched = true;
     answerHint.textContent = T.answerHint;
+    restoredFresh = false;
+    drawBusy();
     clearTimeout(restoreTimer);
     restoreTimer = setTimeout(requestRestore, 120);
   });
@@ -673,6 +752,17 @@
     chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
     exampleMode = false;
     answerTouched = false;
+    // Nowa sesja: numery etykiet zaczynają się od początku, więc nic ze starej nie może zostać.
+    answer.value = "";
+    files = [];
+    terms = [];
+    termsDirty = false;
+    lastTerms = 0;
+    fileNote.hidden = true;
+    hideNote.hidden = true;
+    drawFiles();
+    drawTerms();
+    if (isReady) send({ type: "clear" });
     requestMask();
     input.focus();
   });
@@ -705,7 +795,7 @@
   startBtn.addEventListener("click", start);
 
   // ---------- Start ----------
-  copyBtn.disabled = true;
+  drawBusy();
   var saveData = navigator.connection && navigator.connection.saveData;
   if (!window.Worker || typeof WebAssembly !== "object") {
     fail();

@@ -3,7 +3,7 @@
 // ani plików wpisanych w narzędzie: te zostają w pamięci karty.
 "use strict";
 
-var CACHE = "polanon-narzedzie-v1";
+var CACHE = "polanon-narzedzie-v2";
 
 // Pliki, które nie zmieniają się pod tą samą nazwą: z pamięci, bez pytania sieci.
 var FIXED = [

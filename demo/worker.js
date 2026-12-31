@@ -18,7 +18,7 @@ var ready = (async function () {
   var glue = await (await fetch(new URL("glue.py", self.location.href), { cache: "no-cache" })).text();
   pyodide.runPython(glue);
   var api = { version: pyodide.globals.get("version")() };
-  ["mask", "restore", "source_path", "add_file", "remove_file", "set_terms", "masked_path"].forEach(function (name) {
+  ["mask", "restore", "source_path", "add_file", "remove_file", "set_terms", "masked_path", "clear"].forEach(function (name) {
     api[name] = pyodide.globals.get(name);
   });
   return api;
@@ -60,9 +60,11 @@ async function run(api, job) {
   if (job.type === "restore") return JSON.parse(api.restore(String(job.text || "")));
   if (job.type === "terms") return JSON.parse(api.set_terms(JSON.stringify(job.terms || [])));
   if (job.type === "removeFile") return JSON.parse(api.remove_file(String(job.fid)));
+  if (job.type === "clear") return JSON.parse(api.clear());
   if (job.type === "addFile") {
     await loadDocs();
     pyodide.FS.writeFile(api.source_path(String(job.fid), String(job.name)), new Uint8Array(job.bytes));
+    if (job.suffix) return JSON.parse(api.add_file(String(job.fid), String(job.name), String(job.suffix)));
     return JSON.parse(api.add_file(String(job.fid), String(job.name)));
   }
   if (job.type === "getFile") {
@@ -73,10 +75,13 @@ async function run(api, job) {
   throw new Error("unknown job");
 }
 
+// Zadania idą po kolei: plik czekający na paczki nie może wrócić po „clear”, które przyszło po nim.
+var last = Promise.resolve();
+
 self.onmessage = function (event) {
   var job = event.data || {};
   ready.then(function (api) {
-    run(api, job).then(function (data) {
+    last = last.then(function () { return run(api, job); }).then(function (data) {
       var message = { type: "result", id: job.id, kind: job.type, data: data, foreign: foreign() };
       self.postMessage(message, data && data.bytes ? [data.bytes] : []);
     }, function () {
