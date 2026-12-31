@@ -15,8 +15,9 @@ import sys
 import polanon
 from polanon import Anonymizer, default_guards
 
-# A token as a model writes it back: <OSOBA_1>, or <OSOBA_1:celownik> for a name in another case.
-_TOKEN = re.compile(r"<[A-Z_]+_\d+(?::[a-ząćęłńóśźż]+)?>")
+# A token as PolAnon and a model write it: <OSOBA_1>, <OSOBA_1:celownik> for a name in another
+# case, <OSOBA_1:nazwisko> and <OSOBA_1:nazwisko:celownik> for the surname alone.
+_TOKEN = re.compile(r"<[A-Z_]+_\d+(?::[a-ząćęłńóśźż]+){0,2}>")
 
 # Rules only: spaCy and its language model are too large to load in a browser.
 _anonymizer = Anonymizer(default_guards(with_ner=False))
@@ -63,14 +64,22 @@ def _self_test() -> None:
         "konto PL61 1090 1014 0000 0712 1981 2874."
     )
     out = json.loads(mask(sample))
-    expected = "Proszę o korektę faktury dla <OSOBA_1>, PESEL <PESEL_1>, konto <IBAN_1>."
+    # A name met in another case goes out with the case after the token's number, and the mapping
+    # keeps the nominative under the token alone.
+    expected = "Proszę o korektę faktury dla <OSOBA_1:dopełniacz>, PESEL <PESEL_1>, konto <IBAN_1>."
     assert out["masked"] == expected, out["masked"]
+    assert out["mapping"]["<OSOBA_1>"] == "Jan Kowalski", out["mapping"]
     assert out["mapping"]["<IBAN_1>"] == "PL61 1090 1014 0000 0712 1981 2874", out["mapping"]
 
     answer = json.loads(restore("Przekażę to <OSOBA_1:celownik>. Zwrot na konto <IBAN_1>."))
     text = "".join(piece for piece, _ in answer)
     assert text == "Przekażę to Janowi Kowalskiemu. Zwrot na konto PL61 1090 1014 0000 0712 1981 2874.", text
     assert [token for _, token in answer if token] == ["<OSOBA_1:celownik>", "<IBAN_1>"], answer
+
+    back = json.loads(restore(out["masked"]))
+    assert "".join(piece for piece, _ in back) == sample, back
+    alone = json.loads(restore("Podpisano: <OSOBA_1>"))
+    assert "".join(piece for piece, _ in alone) == "Podpisano: Jan Kowalski", alone
     print("demo glue ok with polanon", version())
 
 

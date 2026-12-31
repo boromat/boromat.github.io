@@ -96,14 +96,16 @@
   }
 
   // ---------- Rysowanie (zawsze przez textContent: wpisany tekst nigdy nie staje się HTML-em) ----------
-  var TOKEN = /<[A-Z_]+_\d+>/g;
+  // Token w zamaskowanym tekście: <OSOBA_1>, a dla imienia w innym przypadku <OSOBA_1:dopełniacz>.
+  // Mapowanie zna sam token, bez przypadku.
+  var TOKEN = /(<[A-Z_]+_\d+)(?::[a-ząćęłńóśźż]+){0,2}>/g;
 
   function drawMasked() {
     maskedOut.textContent = "";
     var last = 0, m;
     TOKEN.lastIndex = 0;
     while ((m = TOKEN.exec(maskedText))) {
-      if (!Object.prototype.hasOwnProperty.call(mapping, m[0])) continue;
+      if (!Object.prototype.hasOwnProperty.call(mapping, m[1] + ">")) continue;
       maskedOut.appendChild(document.createTextNode(maskedText.slice(last, m.index)));
       var code = document.createElement("code");
       code.className = "tok";
